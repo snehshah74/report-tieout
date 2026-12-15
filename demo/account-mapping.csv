@@ -1,0 +1,22 @@
+account,account_name,report_line
+4010,Subscription revenue,Subscription revenue
+4090,Discounts and refunds,Subscription revenue
+4020,Professional services revenue,Services revenue
+5010,Hosting - AWS,Cost of subscription
+5155,Cloud hosting - committed spend,Cost of subscription
+5020,Customer support salaries,Cost of subscription
+5030,Third-party software in product,Cost of subscription
+5110,Services staff salaries,Cost of services
+6010,Sales salaries,Sales and marketing
+6020,Commissions,Sales and marketing
+6030,Marketing programs,Sales and marketing
+6110,Engineering salaries,Research and development
+6120,R&D tools,Research and development
+6210,G&A salaries,General and administrative
+6220,Rent,General and administrative
+6230,Professional fees,General and administrative
+6240,Insurance,General and administrative
+6250,Software subscriptions,General and administrative
+7010,Interest income,Other income (expense)
+7020,Interest expense,Other income (expense)
+8010,Income tax expense,Income tax

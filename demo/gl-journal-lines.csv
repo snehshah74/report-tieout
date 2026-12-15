@@ -1,0 +1,153 @@
+entry_id,date,posted,account,account_name,account_type,debit,credit,memo
+JE-10401,2026-10-08,2026-10-09,1200,Accounts receivable,Accounts Receivable,1419600.00,,Subscription invoices 10/08
+JE-10401,2026-10-08,2026-10-09,4010,Subscription revenue,Income,,1419600.00,Subscription invoices 10/08
+JE-10402,2026-10-15,2026-10-16,1200,Accounts receivable,Accounts Receivable,1115400.00,,Subscription invoices 10/15
+JE-10402,2026-10-15,2026-10-16,4010,Subscription revenue,Income,,1115400.00,Subscription invoices 10/15
+JE-10403,2026-10-28,2026-10-29,1200,Accounts receivable,Accounts Receivable,845000.00,,Subscription invoices 10/28
+JE-10403,2026-10-28,2026-10-29,4010,Subscription revenue,Income,,845000.00,Subscription invoices 10/28
+JE-10404,2026-10-12,2026-10-13,1200,Accounts receivable,Accounts Receivable,331100.00,,Services invoices 10/12
+JE-10404,2026-10-12,2026-10-13,4020,Professional services revenue,Income,,331100.00,Services invoices 10/12
+JE-10405,2026-10-26,2026-10-27,1200,Accounts receivable,Accounts Receivable,270900.00,,Services invoices 10/26
+JE-10405,2026-10-26,2026-10-27,4020,Professional services revenue,Income,,270900.00,Services invoices 10/26
+JE-10406,2026-10-12,2026-10-13,4090,Discounts and refunds,Income,12900.00,,Credit memos 10/12
+JE-10406,2026-10-12,2026-10-13,1200,Accounts receivable,Accounts Receivable,,12900.00,Credit memos 10/12
+JE-10407,2026-10-26,2026-10-27,4090,Discounts and refunds,Income,8600.00,,Credit memos 10/26
+JE-10407,2026-10-26,2026-10-27,1200,Accounts receivable,Accounts Receivable,,8600.00,Credit memos 10/26
+JE-10408,2026-10-31,2026-11-03,5010,Hosting - AWS,Cost of Goods Sold,486000.00,,AWS invoice 10/31
+JE-10408,2026-10-31,2026-11-03,2000,Accounts payable,Accounts Payable,,486000.00,AWS invoice 10/31
+JE-10409,2026-10-12,2026-10-13,5020,Customer support salaries,Cost of Goods Sold,134000.00,,Support payroll 10/12
+JE-10409,2026-10-12,2026-10-13,2100,Accrued payroll,Other Current Liability,,134000.00,Support payroll 10/12
+JE-10410,2026-10-26,2026-10-27,5020,Customer support salaries,Cost of Goods Sold,134000.00,,Support payroll 10/26
+JE-10410,2026-10-26,2026-10-27,2100,Accrued payroll,Other Current Liability,,134000.00,Support payroll 10/26
+JE-10411,2026-10-31,2026-11-03,5030,Third-party software in product,Cost of Goods Sold,74700.00,,Embedded software licences 10/31
+JE-10411,2026-10-31,2026-11-03,2000,Accounts payable,Accounts Payable,,74700.00,Embedded software licences 10/31
+JE-10412,2026-10-12,2026-10-13,5110,Services staff salaries,Cost of Goods Sold,150000.00,,Services payroll 10/12
+JE-10412,2026-10-12,2026-10-13,2100,Accrued payroll,Other Current Liability,,150000.00,Services payroll 10/12
+JE-10413,2026-10-26,2026-10-27,5110,Services staff salaries,Cost of Goods Sold,150000.00,,Services payroll 10/26
+JE-10413,2026-10-26,2026-10-27,2100,Accrued payroll,Other Current Liability,,150000.00,Services payroll 10/26
+JE-10414,2026-10-12,2026-10-13,6010,Sales salaries,Expense,202500.00,,Sales payroll 10/12
+JE-10414,2026-10-12,2026-10-13,2100,Accrued payroll,Other Current Liability,,202500.00,Sales payroll 10/12
+JE-10415,2026-10-26,2026-10-27,6010,Sales salaries,Expense,202500.00,,Sales payroll 10/26
+JE-10415,2026-10-26,2026-10-27,2100,Accrued payroll,Other Current Liability,,202500.00,Sales payroll 10/26
+JE-10416,2026-10-31,2026-11-03,6020,Commissions,Expense,171000.00,,Commission accrual 10/31
+JE-10416,2026-10-31,2026-11-03,2150,Accrued commissions,Other Current Liability,,171000.00,Commission accrual 10/31
+JE-10417,2026-10-08,2026-10-09,6030,Marketing programs,Expense,106200.00,,Marketing programs 10/08
+JE-10417,2026-10-08,2026-10-09,2000,Accounts payable,Accounts Payable,,106200.00,Marketing programs 10/08
+JE-10418,2026-10-15,2026-10-16,6030,Marketing programs,Expense,70800.00,,Marketing programs 10/15
+JE-10418,2026-10-15,2026-10-16,2000,Accounts payable,Accounts Payable,,70800.00,Marketing programs 10/15
+JE-10419,2026-10-28,2026-10-29,6030,Marketing programs,Expense,59000.00,,Marketing programs 10/28
+JE-10419,2026-10-28,2026-10-29,2000,Accounts payable,Accounts Payable,,59000.00,Marketing programs 10/28
+JE-10420,2026-10-12,2026-10-13,6110,Engineering salaries,Expense,416000.00,,Engineering payroll 10/12
+JE-10420,2026-10-12,2026-10-13,2100,Accrued payroll,Other Current Liability,,416000.00,Engineering payroll 10/12
+JE-10421,2026-10-26,2026-10-27,6110,Engineering salaries,Expense,416000.00,,Engineering payroll 10/26
+JE-10421,2026-10-26,2026-10-27,2100,Accrued payroll,Other Current Liability,,416000.00,Engineering payroll 10/26
+JE-10422,2026-10-12,2026-10-13,6120,R&D tools,Expense,43800.00,,Developer tools 10/12
+JE-10422,2026-10-12,2026-10-13,2000,Accounts payable,Accounts Payable,,43800.00,Developer tools 10/12
+JE-10423,2026-10-26,2026-10-27,6120,R&D tools,Expense,29200.00,,Developer tools 10/26
+JE-10423,2026-10-26,2026-10-27,2000,Accounts payable,Accounts Payable,,29200.00,Developer tools 10/26
+JE-10424,2026-10-12,2026-10-13,6210,G&A salaries,Expense,154500.00,,G&A payroll 10/12
+JE-10424,2026-10-12,2026-10-13,2100,Accrued payroll,Other Current Liability,,154500.00,G&A payroll 10/12
+JE-10425,2026-10-26,2026-10-27,6210,G&A salaries,Expense,154500.00,,G&A payroll 10/26
+JE-10425,2026-10-26,2026-10-27,2100,Accrued payroll,Other Current Liability,,154500.00,G&A payroll 10/26
+JE-10426,2026-10-31,2026-11-03,6220,Rent,Expense,96000.00,,Office rent 10/31
+JE-10426,2026-10-31,2026-11-03,2000,Accounts payable,Accounts Payable,,96000.00,Office rent 10/31
+JE-10427,2026-10-12,2026-10-13,6230,Professional fees,Expense,65600.00,,Audit and legal fees 10/12
+JE-10427,2026-10-12,2026-10-13,2000,Accounts payable,Accounts Payable,,65600.00,Audit and legal fees 10/12
+JE-10428,2026-10-26,2026-10-27,6230,Professional fees,Expense,43800.00,,Audit and legal fees 10/26
+JE-10428,2026-10-26,2026-10-27,2000,Accounts payable,Accounts Payable,,43800.00,Audit and legal fees 10/26
+JE-10429,2026-10-31,2026-11-03,6240,Insurance,Expense,41000.00,,Insurance premium 10/31
+JE-10429,2026-10-31,2026-11-03,1010,Operating cash,Bank,,41000.00,Insurance premium 10/31
+JE-10430,2026-10-12,2026-10-13,6250,Software subscriptions,Expense,46200.00,,SaaS subscriptions 10/12
+JE-10430,2026-10-12,2026-10-13,2000,Accounts payable,Accounts Payable,,46200.00,SaaS subscriptions 10/12
+JE-10431,2026-10-26,2026-10-27,6250,Software subscriptions,Expense,19800.00,,SaaS subscriptions 10/26
+JE-10431,2026-10-26,2026-10-27,2000,Accounts payable,Accounts Payable,,19800.00,SaaS subscriptions 10/26
+JE-10432,2026-10-31,2026-11-03,1010,Operating cash,Bank,39200.00,,Interest on deposits 10/31
+JE-10432,2026-10-31,2026-11-03,7010,Interest income,Other Income,,39200.00,Interest on deposits 10/31
+JE-10433,2026-10-31,2026-11-03,7020,Interest expense,Other Expense,12500.00,,Loan interest 10/31
+JE-10433,2026-10-31,2026-11-03,1010,Operating cash,Bank,,12500.00,Loan interest 10/31
+JE-10434,2026-10-31,2026-11-03,1010,Operating cash,Bank,2100.00,,FX revaluation 10/31
+JE-10434,2026-10-31,2026-11-03,7150,FX gain (loss),Other Income,,2100.00,FX revaluation 10/31
+JE-10435,2026-10-31,2026-11-03,8010,Income tax expense,Expense,41000.00,,Income tax provision 10/31
+JE-10435,2026-10-31,2026-11-03,2300,Income tax payable,Other Current Liability,,41000.00,Income tax provision 10/31
+JE-10436,2026-11-08,2026-11-09,1200,Accounts receivable,Accounts Receivable,1528800.00,,Subscription invoices 11/08
+JE-10436,2026-11-08,2026-11-09,4010,Subscription revenue,Income,,1528800.00,Subscription invoices 11/08
+JE-10437,2026-11-15,2026-11-16,1200,Accounts receivable,Accounts Receivable,1201200.00,,Subscription invoices 11/15
+JE-10437,2026-11-15,2026-11-16,4010,Subscription revenue,Income,,1201200.00,Subscription invoices 11/15
+JE-10438,2026-11-28,2026-11-29,1200,Accounts receivable,Accounts Receivable,910000.00,,Subscription invoices 11/28
+JE-10438,2026-11-28,2026-11-29,4010,Subscription revenue,Income,,910000.00,Subscription invoices 11/28
+JE-10439,2026-11-12,2026-11-13,1200,Accounts receivable,Accounts Receivable,325600.00,,Services invoices 11/12
+JE-10439,2026-11-12,2026-11-13,4020,Professional services revenue,Income,,325600.00,Services invoices 11/12
+JE-10440,2026-11-26,2026-11-27,1200,Accounts receivable,Accounts Receivable,266400.00,,Services invoices 11/26
+JE-10440,2026-11-26,2026-11-27,4020,Professional services revenue,Income,,266400.00,Services invoices 11/26
+JE-10441,2026-11-12,2026-11-13,4090,Discounts and refunds,Income,15600.00,,Credit memos 11/12
+JE-10441,2026-11-12,2026-11-13,1200,Accounts receivable,Accounts Receivable,,15600.00,Credit memos 11/12
+JE-10442,2026-11-26,2026-11-27,4090,Discounts and refunds,Income,10400.00,,Credit memos 11/26
+JE-10442,2026-11-26,2026-11-27,1200,Accounts receivable,Accounts Receivable,,10400.00,Credit memos 11/26
+JE-10443,2026-11-30,2026-12-03,5010,Hosting - AWS,Cost of Goods Sold,362000.00,,AWS invoice 11/30
+JE-10443,2026-11-30,2026-12-03,2000,Accounts payable,Accounts Payable,,362000.00,AWS invoice 11/30
+JE-10444,2026-11-12,2026-11-13,5020,Customer support salaries,Cost of Goods Sold,143000.00,,Support payroll 11/12
+JE-10444,2026-11-12,2026-11-13,2100,Accrued payroll,Other Current Liability,,143000.00,Support payroll 11/12
+JE-10445,2026-11-26,2026-11-27,5020,Customer support salaries,Cost of Goods Sold,143000.00,,Support payroll 11/26
+JE-10445,2026-11-26,2026-11-27,2100,Accrued payroll,Other Current Liability,,143000.00,Support payroll 11/26
+JE-10446,2026-11-30,2026-12-03,5030,Third-party software in product,Cost of Goods Sold,79000.00,,Embedded software licences 11/30
+JE-10446,2026-11-30,2026-12-03,2000,Accounts payable,Accounts Payable,,79000.00,Embedded software licences 11/30
+JE-10447,2026-11-12,2026-11-13,5110,Services staff salaries,Cost of Goods Sold,181000.00,,Services payroll 11/12
+JE-10447,2026-11-12,2026-11-13,2100,Accrued payroll,Other Current Liability,,181000.00,Services payroll 11/12
+JE-10448,2026-11-26,2026-11-27,5110,Services staff salaries,Cost of Goods Sold,181000.00,,Services payroll 11/26
+JE-10448,2026-11-26,2026-11-27,2100,Accrued payroll,Other Current Liability,,181000.00,Services payroll 11/26
+JE-10449,2026-11-08,2026-11-09,5155,Cloud hosting - committed spend,Cost of Goods Sold,64000.00,,"Committed cloud spend, monthly draw 11/08"
+JE-10449,2026-11-08,2026-11-09,1400,Prepaid hosting,Other Current Asset,,64000.00,"Committed cloud spend, monthly draw 11/08"
+JE-10450,2026-11-15,2026-11-16,5155,Cloud hosting - committed spend,Cost of Goods Sold,56000.00,,"Committed cloud spend, monthly draw 11/15"
+JE-10450,2026-11-15,2026-11-16,1400,Prepaid hosting,Other Current Asset,,56000.00,"Committed cloud spend, monthly draw 11/15"
+JE-10451,2026-11-28,2026-11-29,5155,Cloud hosting - committed spend,Cost of Goods Sold,40000.00,,"Committed cloud spend, monthly draw 11/28"
+JE-10451,2026-11-28,2026-11-29,1400,Prepaid hosting,Other Current Asset,,40000.00,"Committed cloud spend, monthly draw 11/28"
+JE-10452,2026-11-12,2026-11-13,6010,Sales salaries,Expense,206000.00,,Sales payroll 11/12
+JE-10452,2026-11-12,2026-11-13,2100,Accrued payroll,Other Current Liability,,206000.00,Sales payroll 11/12
+JE-10453,2026-11-26,2026-11-27,6010,Sales salaries,Expense,206000.00,,Sales payroll 11/26
+JE-10453,2026-11-26,2026-11-27,2100,Accrued payroll,Other Current Liability,,206000.00,Sales payroll 11/26
+JE-10454,2026-11-30,2026-12-03,6020,Commissions,Expense,196000.00,,Commission accrual 11/30
+JE-10454,2026-11-30,2026-12-03,2150,Accrued commissions,Other Current Liability,,196000.00,Commission accrual 11/30
+JE-10455,2026-11-08,2026-11-09,6030,Marketing programs,Expense,124200.00,,Marketing programs 11/08
+JE-10455,2026-11-08,2026-11-09,2000,Accounts payable,Accounts Payable,,124200.00,Marketing programs 11/08
+JE-10456,2026-11-15,2026-11-16,6030,Marketing programs,Expense,82800.00,,Marketing programs 11/15
+JE-10456,2026-11-15,2026-11-16,2000,Accounts payable,Accounts Payable,,82800.00,Marketing programs 11/15
+JE-10457,2026-11-28,2026-11-29,6030,Marketing programs,Expense,69000.00,,Marketing programs 11/28
+JE-10457,2026-11-28,2026-11-29,2000,Accounts payable,Accounts Payable,,69000.00,Marketing programs 11/28
+JE-10458,2026-11-12,2026-11-13,6110,Engineering salaries,Expense,435500.00,,Engineering payroll 11/12
+JE-10458,2026-11-12,2026-11-13,2100,Accrued payroll,Other Current Liability,,435500.00,Engineering payroll 11/12
+JE-10459,2026-11-26,2026-11-27,6110,Engineering salaries,Expense,435500.00,,Engineering payroll 11/26
+JE-10459,2026-11-26,2026-11-27,2100,Accrued payroll,Other Current Liability,,435500.00,Engineering payroll 11/26
+JE-10460,2026-11-12,2026-11-13,6120,R&D tools,Expense,46200.00,,Developer tools 11/12
+JE-10460,2026-11-12,2026-11-13,2000,Accounts payable,Accounts Payable,,46200.00,Developer tools 11/12
+JE-10461,2026-11-26,2026-11-27,6120,R&D tools,Expense,30800.00,,Developer tools 11/26
+JE-10461,2026-11-26,2026-11-27,2000,Accounts payable,Accounts Payable,,30800.00,Developer tools 11/26
+JE-10462,2026-11-12,2026-11-13,6210,G&A salaries,Expense,159000.00,,G&A payroll 11/12
+JE-10462,2026-11-12,2026-11-13,2100,Accrued payroll,Other Current Liability,,159000.00,G&A payroll 11/12
+JE-10463,2026-11-26,2026-11-27,6210,G&A salaries,Expense,159000.00,,G&A payroll 11/26
+JE-10463,2026-11-26,2026-11-27,2100,Accrued payroll,Other Current Liability,,159000.00,G&A payroll 11/26
+JE-10464,2026-11-30,2026-12-03,6220,Rent,Expense,96000.00,,Office rent 11/30
+JE-10464,2026-11-30,2026-12-03,2000,Accounts payable,Accounts Payable,,96000.00,Office rent 11/30
+JE-10465,2026-11-12,2026-11-13,6230,Professional fees,Expense,70800.00,,Audit and legal fees 11/12
+JE-10465,2026-11-12,2026-11-13,2000,Accounts payable,Accounts Payable,,70800.00,Audit and legal fees 11/12
+JE-10466,2026-11-26,2026-11-27,6230,Professional fees,Expense,47200.00,,Audit and legal fees 11/26
+JE-10466,2026-11-26,2026-11-27,2000,Accounts payable,Accounts Payable,,47200.00,Audit and legal fees 11/26
+JE-10467,2026-11-30,2026-12-03,6240,Insurance,Expense,41000.00,,Insurance premium 11/30
+JE-10467,2026-11-30,2026-12-03,1010,Operating cash,Bank,,41000.00,Insurance premium 11/30
+JE-10468,2026-11-12,2026-11-13,6250,Software subscriptions,Expense,46900.00,,SaaS subscriptions 11/12
+JE-10468,2026-11-12,2026-11-13,2000,Accounts payable,Accounts Payable,,46900.00,SaaS subscriptions 11/12
+JE-10469,2026-11-26,2026-11-27,6250,Software subscriptions,Expense,20100.00,,SaaS subscriptions 11/26
+JE-10469,2026-11-26,2026-11-27,2000,Accounts payable,Accounts Payable,,20100.00,SaaS subscriptions 11/26
+JE-10470,2026-11-30,2026-12-03,1010,Operating cash,Bank,41000.00,,Interest on deposits 11/30
+JE-10470,2026-11-30,2026-12-03,7010,Interest income,Other Income,,41000.00,Interest on deposits 11/30
+JE-10471,2026-11-30,2026-12-03,7020,Interest expense,Other Expense,12500.00,,Loan interest 11/30
+JE-10471,2026-11-30,2026-12-03,1010,Operating cash,Bank,,12500.00,Loan interest 11/30
+JE-10472,2026-11-30,2026-12-03,7150,FX gain (loss),Other Income,6800.00,,FX revaluation 11/30
+JE-10472,2026-11-30,2026-12-03,1010,Operating cash,Bank,,6800.00,FX revaluation 11/30
+JE-10473,2026-11-30,2026-12-03,8010,Income tax expense,Expense,46000.00,,Income tax provision 11/30
+JE-10473,2026-11-30,2026-12-03,2300,Income tax payable,Other Current Liability,,46000.00,Income tax provision 11/30
+JE-10474,2026-11-30,2026-12-06,6020,Commissions,Expense,38500.00,,"True-up: Q4 enterprise commissions, November"
+JE-10474,2026-11-30,2026-12-06,2150,Accrued commissions,Other Current Liability,,38500.00,"True-up: Q4 enterprise commissions, November"
+JE-10475,2026-12-01,2026-12-02,6220,Rent,Expense,96000.00,,Office rent 12/01
+JE-10475,2026-12-01,2026-12-02,2000,Accounts payable,Accounts Payable,,96000.00,Office rent 12/01
+JE-10476,2026-12-01,2026-12-02,6240,Insurance,Expense,41000.00,,Insurance premium 12/01
+JE-10476,2026-12-01,2026-12-02,1010,Operating cash,Bank,,41000.00,Insurance premium 12/01

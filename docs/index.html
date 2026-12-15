@@ -1,0 +1,744 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report tie-out</title>
+<style>
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#13171C;--card:#1B2027;--ink:#E7EAED;--ink2:#A3ADB8;--ink3:#78838F;--line:#2C343D;--warn:#E9B44C;--bad:#EF6A5B;--ok:#6FB59A;--ui:DMS,system-ui,sans-serif;--mono:DMM,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+.top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.title{margin:0;font:700 clamp(26px,3.4vw,38px)/1.05 var(--ui);letter-spacing:-.015em}.title small{display:block;font:400 15px/1.45 var(--ui);color:var(--ink2);letter-spacing:0;margin-top:6px;max-width:60ch}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}.nums div b{display:block;font:500 30px/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nums div b.r{color:var(--bad)}.nums div b.w{color:var(--warn)}.nums div span{font-size:13px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}.card h2{margin:0 0 2px;font-size:20px;font-weight:700}.s{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}@media(max-width:960px){.cols{grid-template-columns:1fr}.page{padding:16px 14px 40px}}
+.cols>div{min-width:0}
+.hook{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:6px 0 12px}@media(max-width:640px){.hook{grid-template-columns:1fr}}
+.hook div{border:1px solid var(--line);border-radius:10px;padding:12px 14px}.hook .k{font-size:13px;color:var(--ink2)}.hook b{display:block;font:500 34px/1.1 var(--mono);letter-spacing:-.03em;margin:4px 0 2px}.hook .rep b{color:var(--ink2)}.hook .bk b{color:var(--bad)}.hook .bk{border-color:var(--bad)}.hook i{font-style:normal;font:400 15px var(--mono);color:var(--ink2)}.hook .bk i{color:var(--bad)}
+.quote{margin:0 0 10px;color:var(--ink2);font-size:14.5px;border-left:2px solid var(--line);padding-left:10px}
+.steps{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}.steps td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.steps td:first-child{color:var(--ink2);width:38%}
+.tt{width:100%;border-collapse:collapse;font-size:14px}.tt th{text-align:left;font:500 12.5px var(--ui);color:var(--ink3);padding:6px 6px;border-bottom:1px solid var(--ink3)}.tt td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}.tt .n{text-align:right;font:400 13px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}.tt th.n{text-align:right;font-family:var(--ui)}
+.tt tr.sub td{font-weight:500}.tt td.off{color:var(--bad)}.tt td.ft{color:var(--warn)}.tt .d{display:block;font-size:12px;color:var(--ink3)}.tt td.off .d,.tt td.ft .d{color:inherit;opacity:.85}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ink2);background:transparent}.btn.pri{background:var(--warn);color:#1A1204;border-color:var(--warn);font-weight:700}.btn:disabled{opacity:.5}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text],input[type=password],input[type=date]{height:38px;border:1px solid var(--ink3);background:#11151A;border-radius:8px;padding:0 10px;min-width:0;flex:1 1 160px;color-scheme:dark}
+.agentmsg{display:none;margin-top:8px;background:#3A1E1B;color:#F6C3BC;padding:8px 12px;border-radius:8px;font-size:14.5px}
+#trace{list-style:none;margin:10px 0 0;padding:0;color:var(--ink2);font-size:14px}#trace li{padding:2px 0 2px 16px;position:relative}#trace li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--warn);border-radius:50%}
+textarea{width:100%;height:110px;border:1px solid var(--ink3);background:#11151A;border-radius:8px;padding:8px 10px;font:400 12.5px/1.45 var(--mono);color:var(--ink);resize:vertical}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 0 4px;display:block}
+.v{font:700 11px/1 var(--mono);padding:3px 6px 2px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);white-space:nowrap}.v.b{border-color:var(--bad);color:var(--bad)}.v.w{border-color:var(--warn);color:var(--warn)}.v.g{border-color:var(--ink3);color:var(--ink2)}
+.sent{padding:10px 0;border-top:1px solid var(--line)}.sent:first-child{border-top:0;padding-top:2px}.sent p{margin:0 0 6px}.sent .no{color:var(--ink3);font:400 12.5px var(--mono);margin-right:6px}
+.cl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:baseline;font-size:14px;margin:2px 0 0 4px}.cl .t{color:var(--ink2)}.cl .t b{color:var(--ink);font-weight:500}
+.cause{padding:10px 0;border-top:1px solid var(--line)}.cause:first-child{border-top:0;padding-top:2px}.cause p{margin:0 0 4px;font-size:14.5px}.cause .fix{color:var(--ink2);font-size:14px}.cause details{font-size:13.5px;color:var(--ink2);margin-top:4px}.cause summary{cursor:pointer}
+.ents{width:100%;border-collapse:collapse;margin-top:4px;font-size:13px}.ents td{padding:3px 6px 3px 0;border-bottom:1px solid var(--line);vertical-align:top}.ents td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.ql{margin:0;padding-left:20px}.ql li{margin:5px 0;font-size:14.5px}.m{color:var(--ink3);font-size:12.5px;margin-left:4px}
+.scroll{overflow-x:auto}.mode{color:var(--ink2);font-size:13.5px;margin:8px 0 0}
+details.conn{margin-top:10px;color:var(--ink2);font-size:14px}details.conn summary{cursor:pointer;margin-bottom:8px}
+.cid{font:500 12px var(--mono);color:var(--warn);margin-right:6px}
+</style></head><body><div class="page">
+<div class="top"><h1 class="title">Report tie-out<small class="lede">Before a management report goes to the CFO or the board, this ties every number in it, and every figure in the commentary on top of it, back to the GL. Code rebuilds each line from the journal lines and finds why the ones that differ are off; the agent only reads the commentary into checkable claims.</small></h1><div class="nums" id="nums"></div></div>
+
+<div class="card"><h2 id="hookh">The number the commentary leads with</h2><p class="quote" id="hookq"></p><div class="hook" id="hook"></div><p class="s" id="hooks" style="margin-bottom:4px"></p>
+ <table class="steps" id="steps"></table></div>
+
+<div class="cols"><div>
+ <div class="card"><h2>Commentary, figure by figure</h2><p class="s">Each figure in the commentary, computed again from the books. "Report only" means the figure matches the report's own cells but not the GL.</p><div id="sents"></div><div class="row2" style="margin-top:8px"><button class="btn" id="dlclaims">Download claims CSV</button></div></div>
+ <div class="card"><h2>Why the report and the books differ</h2><p class="s">One cause per difference, found in code. Totals that inherit a cause are listed in the tie-out below, not here.</p><div id="causes"></div><div class="row2" style="margin-top:8px"><button class="btn" id="dlcauses">Download causes CSV</button></div></div>
+ <div class="card"><h2>Line by line</h2><p class="s" id="tts"></p><div class="scroll"><table class="tt" id="tt"></table></div><div class="row2" style="margin-top:8px"><button class="btn" id="dltie">Download tie-out CSV</button></div></div>
+ <div class="card"><h2>Posted after the report was pulled</h2><p class="s">Entries dated in a reported month that reached the GL after the pull date. The tie-out above uses the books as they were when the report was pulled.</p><ul class="ql" id="late"></ul></div>
+ </div><div>
+ <div class="card"><h2>The files</h2><p class="s">Columns are matched by their usual names: entry_id, date, posted, account, account_type, debit, credit, memo for the GL; account and report_line for the mapping. The report has line names in the first column and one column per month, with "Budget" in the budget column's name.</p>
+  <label class="lbl" for="gl">GL journal lines (CSV export)</label><textarea id="gl" spellcheck="false"></textarea>
+  <label class="lbl" for="mapping">Account mapping (CSV)</label><textarea id="mapping" spellcheck="false"></textarea>
+  <label class="lbl" for="report">Management report (CSV)</label><textarea id="report" spellcheck="false"></textarea>
+  <label class="lbl" for="commentary">Commentary (paste the text)</label><textarea id="commentary"></textarea>
+  <label class="lbl" for="pulled">Report pulled on</label><div class="row2"><input type="date" id="pulled"></div>
+  <div class="row2" style="margin-top:10px"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="run">Check the report</button><button class="btn" id="reset">Use the sample</button></div>
+  <div class="agentmsg" id="amsg"></div><p class="mode" id="mode"></p><ul id="trace"></ul>
+  <details class="conn"><summary>Connect an agent backend</summary><div class="row2"><input type="text" id="apiurl" placeholder="https://your-worker.workers.dev" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details></div>
+ <div class="card"><h2>Questions for the controller</h2><p class="s">One per cause and late entry, then the agent's notes on the commentary.</p><ol class="ql" id="qs"></ol><div class="row2" style="margin-top:8px"><button class="btn" id="cpq">Copy questions</button></div></div>
+ <div class="card"><h2>Not checked against the P&amp;L</h2><p class="s">Figures the books behind a P&amp;L cannot confirm, and figures no claim read.</p><ul class="ql" id="nc"></ul></div>
+ <div class="card"><h2>What the agent could not back up</h2><p class="s">A figure that is not in its sentence, a line that is not in the report, or a direction the sentence does not state is rejected here and left out.</p><ul class="ql" id="rej"></ul></div>
+ </div></div>
+<script src="config.js"></script>
+<script>
+const SAMPLE=(function(){const module={exports:{}};const exports=module.exports;'use strict';
+// The made-up demo: Alder Peak Software, a B2B software company, closing November 2026.
+// Four inputs, as a finance team would have them on the day the board pack goes out:
+//   GL      the journal lines for October and November (plus a few early December ones), exported from the ERP
+//   MAPPING the chart of accounts with the report line each account rolls up to, owned by the controller
+//   REPORT  the management P&L that FP&A built by hand: November, October and the November budget
+//   COMMENTARY the paragraph that goes on top of the report
+// Planted problems, all invented: a new hosting account counted under R&D in the report (net income still ties),
+// a transposed October G&A figure, a budget total that does not add up, an FX account missing from the mapping, and
+// a November accrual posted the day after the report was pulled.
+
+const PULLED_AT = '2026-12-05';
+
+// Accounts: number, name, type. Balance-sheet accounts are the other side of each entry.
+const ACCOUNTS = {
+  1010: ['Operating cash', 'Bank'], 1200: ['Accounts receivable', 'Accounts Receivable'], 2000: ['Accounts payable', 'Accounts Payable'],
+  2100: ['Accrued payroll', 'Other Current Liability'], 2150: ['Accrued commissions', 'Other Current Liability'], 2300: ['Income tax payable', 'Other Current Liability'],
+  1400: ['Prepaid hosting', 'Other Current Asset'],
+  4010: ['Subscription revenue', 'Income'], 4020: ['Professional services revenue', 'Income'], 4090: ['Discounts and refunds', 'Income'],
+  5010: ['Hosting - AWS', 'Cost of Goods Sold'], 5155: ['Cloud hosting - committed spend', 'Cost of Goods Sold'], 5020: ['Customer support salaries', 'Cost of Goods Sold'],
+  5030: ['Third-party software in product', 'Cost of Goods Sold'], 5110: ['Services staff salaries', 'Cost of Goods Sold'],
+  6010: ['Sales salaries', 'Expense'], 6020: ['Commissions', 'Expense'], 6030: ['Marketing programs', 'Expense'],
+  6110: ['Engineering salaries', 'Expense'], 6120: ['R&D tools', 'Expense'],
+  6210: ['G&A salaries', 'Expense'], 6220: ['Rent', 'Expense'], 6230: ['Professional fees', 'Expense'], 6240: ['Insurance', 'Expense'], 6250: ['Software subscriptions', 'Expense'],
+  7010: ['Interest income', 'Other Income'], 7020: ['Interest expense', 'Other Expense'], 7150: ['FX gain (loss)', 'Other Income'],
+  8010: ['Income tax expense', 'Expense'],
+};
+// Monthly activity on each P&L account, in the account's normal direction (a negative number goes the other way).
+const ACTIVITY = {
+  '2026-10': { 4010: 3380000, 4090: -21500, 4020: 602000, 5010: 486000, 5020: 268000, 5030: 74700, 5110: 300000, 6010: 405000, 6020: 171000, 6030: 236000, 6110: 832000, 6120: 73000,
+    6210: 309000, 6220: 96000, 6230: 109400, 6240: 41000, 6250: 66000, 7010: 39200, 7020: 12500, 7150: 2100, 8010: 41000 },
+  '2026-11': { 4010: 3640000, 4090: -26000, 4020: 592000, 5010: 362000, 5155: 160000, 5020: 286000, 5030: 79000, 5110: 362000, 6010: 412000, 6020: 196000, 6030: 276000, 6110: 871000, 6120: 77000,
+    6210: 318000, 6220: 96000, 6230: 118000, 6240: 41000, 6250: 67000, 7010: 41000, 7020: 12500, 7150: -6800, 8010: 46000 },
+};
+// How each account's activity is booked: offset account, memo, and the share of the month in each entry.
+const HOW = {
+  4010: [1200, 'Subscription invoices', [0.42, 0.33, 0.25]], 4090: [1200, 'Credit memos', [0.6, 0.4]], 4020: [1200, 'Services invoices', [0.55, 0.45]],
+  5010: [2000, 'AWS invoice', [1]], 5155: [1400, 'Committed cloud spend, monthly draw', [0.4, 0.35, 0.25]], 5020: [2100, 'Support payroll', [0.5, 0.5]],
+  5030: [2000, 'Embedded software licences', [1]], 5110: [2100, 'Services payroll', [0.5, 0.5]], 6010: [2100, 'Sales payroll', [0.5, 0.5]],
+  6020: [2150, 'Commission accrual', [1]], 6030: [2000, 'Marketing programs', [0.45, 0.3, 0.25]], 6110: [2100, 'Engineering payroll', [0.5, 0.5]],
+  6120: [2000, 'Developer tools', [0.6, 0.4]], 6210: [2100, 'G&A payroll', [0.5, 0.5]], 6220: [2000, 'Office rent', [1]], 6230: [2000, 'Audit and legal fees', [0.6, 0.4]],
+  6240: [1010, 'Insurance premium', [1]], 6250: [2000, 'SaaS subscriptions', [0.7, 0.3]], 7010: [1010, 'Interest on deposits', [1]], 7020: [1010, 'Loan interest', [1]],
+  7150: [1010, 'FX revaluation', [1]], 8010: [2300, 'Income tax provision', [1]],
+};
+const DAYS = [[8, 15, 28], [12, 26], [20]]; // entry days by number of parts, from the end of the list
+const credit = t => /income/i.test(t);
+
+function buildGL() {
+  const lines = [['entry_id', 'date', 'posted', 'account', 'account_name', 'account_type', 'debit', 'credit', 'memo']];
+  let seq = 0;
+  const add = (id, date, posted, acct, dr, cr, memo) => { const a = ACCOUNTS[acct]; lines.push([id, date, posted, acct, a[0], a[1], dr ? dr.toFixed(2) : '', cr ? cr.toFixed(2) : '', memo]); };
+  const entry = (date, posted, plAcct, amount, memo) => {
+    const id = 'JE-' + String(10400 + (++seq)); const [off] = HOW[plAcct]; const normalCredit = credit(ACCOUNTS[plAcct][1]);
+    // A positive amount goes in the account's normal direction.
+    const plDebit = normalCredit ? amount < 0 : amount > 0, v = Math.abs(amount);
+    if (plDebit) { add(id, date, posted, plAcct, v, 0, memo); add(id, date, posted, off, 0, v, memo); } else { add(id, date, posted, off, v, 0, memo); add(id, date, posted, plAcct, 0, v, memo); }
+  };
+  for (const month of Object.keys(ACTIVITY)) {
+    const last = month === '2026-10' ? 31 : 30;
+    for (const [acct, total] of Object.entries(ACTIVITY[month])) {
+      const [, memo, parts] = HOW[acct]; const days = parts.length === 3 ? DAYS[0] : parts.length === 2 ? DAYS[1] : [last];
+      let left = total;
+      parts.forEach((p, i) => {
+        const amt = i === parts.length - 1 ? left : Math.round(total * p / 100) * 100; left -= amt;
+        const day = Math.min(days[i], last), date = month + '-' + String(day).padStart(2, '0');
+        const pd = new Date(Date.parse(date) + (day === last ? 3 : 1) * 864e5).toISOString().slice(0, 10);
+        entry(date, pd, +acct, amt, memo + ' ' + month.slice(5) + '/' + String(day).padStart(2, '0'));
+      });
+    }
+  }
+  // Posted after the report was pulled on December 5, dated November 30.
+  entry('2026-11-30', '2026-12-06', 6020, 38500, 'True-up: Q4 enterprise commissions, November');
+  // December entries, which belong to no reported month.
+  entry('2026-12-01', '2026-12-02', 6220, 96000, 'Office rent 12/01');
+  entry('2026-12-01', '2026-12-02', 6240, 41000, 'Insurance premium 12/01');
+  return lines.map(r => r.map(c => /[",]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\n') + '\n';
+}
+
+const GL = buildGL();
+
+// The controller's mapping. 7150 FX gain (loss) was opened in October and never added.
+const MAPPING = `account,account_name,report_line
+4010,Subscription revenue,Subscription revenue
+4090,Discounts and refunds,Subscription revenue
+4020,Professional services revenue,Services revenue
+5010,Hosting - AWS,Cost of subscription
+5155,Cloud hosting - committed spend,Cost of subscription
+5020,Customer support salaries,Cost of subscription
+5030,Third-party software in product,Cost of subscription
+5110,Services staff salaries,Cost of services
+6010,Sales salaries,Sales and marketing
+6020,Commissions,Sales and marketing
+6030,Marketing programs,Sales and marketing
+6110,Engineering salaries,Research and development
+6120,R&D tools,Research and development
+6210,G&A salaries,General and administrative
+6220,Rent,General and administrative
+6230,Professional fees,General and administrative
+6240,Insurance,General and administrative
+6250,Software subscriptions,General and administrative
+7010,Interest income,Other income (expense)
+7020,Interest expense,Other income (expense)
+8010,Income tax expense,Income tax
+`;
+
+// The report as FP&A sent it. November puts 5155 under R&D; October G&A was typed 612,400; the budget's operating
+// expense total was typed 2,560,000 (its lines add up to 2,550,000), and the rows below it use the typed total.
+const REPORT = `line,Nov 2026,Oct 2026,Budget Nov 2026
+Subscription revenue,"3,614,000","3,358,500","3,580,000"
+Services revenue,"592,000","602,000","600,000"
+Total revenue,"4,206,000","3,960,500","4,180,000"
+Cost of subscription,"727,000","828,700","880,000"
+Cost of services,"362,000","300,000","360,000"
+Total cost of revenue,"1,089,000","1,128,700","1,240,000"
+Gross profit,"3,117,000","2,831,800","2,940,000"
+Sales and marketing,"884,000","812,000","900,000"
+Research and development,"1,108,000","905,000","1,000,000"
+General and administrative,"640,000","612,400","650,000"
+Total operating expenses,"2,632,000","2,329,400","2,560,000"
+Operating income,"485,000","502,400","380,000"
+Other income (expense),"21,700","28,800","25,000"
+Income before tax,"506,700","531,200","405,000"
+Income tax,"46,000","41,000","45,000"
+Net income,"460,700","490,200","360,000"
+`;
+
+const COMMENTARY = `November revenue was $4.21M, up 6.2% from October. Subscription revenue reached $3.61M as two enterprise renewals closed early. Gross margin expanded to 74.1%, up 2.6 points from October, as hosting costs came down. Operating expenses were $2.63M, $72K over budget, mostly from R&D hiring. R&D rose 22% as we added two engineers to the platform team. G&A grew 4.5% from October, in line with plan. Sales and marketing was 21% of revenue. Net income was $461K against a $360K budget. We ended November with $18.4M in cash. We expect December revenue above $4.4M.`;
+
+// A stored reading of the commentary, used for the sample when no model key is set. It is what a careful reader
+// (and the agent, in testing) takes from the paragraph: one claim per number, with the line and the comparison.
+const READING = {
+  claims: [
+    { sentence: 1, line: 'Total revenue', kind: 'value', stated: '$4.21M' },
+    { sentence: 1, line: 'Total revenue', kind: 'change_pct', stated: '6.2%', direction: 'up' },
+    { sentence: 2, line: 'Subscription revenue', kind: 'value', stated: '$3.61M' },
+    { sentence: 3, line: 'Gross profit', kind: 'share', stated: '74.1%' },
+    { sentence: 3, line: 'Gross profit', kind: 'share_change', stated: '2.6 points', direction: 'up' },
+    { sentence: 4, line: 'Total operating expenses', kind: 'value', stated: '$2.63M' },
+    { sentence: 4, line: 'Total operating expenses', kind: 'vs_budget_abs', stated: '$72K', direction: 'over' },
+    { sentence: 5, line: 'Research and development', kind: 'change_pct', stated: '22%', direction: 'up' },
+    { sentence: 6, line: 'General and administrative', kind: 'change_pct', stated: '4.5%', direction: 'up' },
+    { sentence: 7, line: 'Sales and marketing', kind: 'share', stated: '21%' },
+    { sentence: 8, line: 'Net income', kind: 'value', stated: '$461K' },
+    { sentence: 8, line: 'Net income', kind: 'value', period: 'budget', stated: '$360K' },
+  ],
+  not_checkable: [
+    { sentence: 9, reason: 'Cash is a balance-sheet figure; the P&L and its accounts cannot confirm it.' },
+    { sentence: 10, reason: 'A forecast for December, not a reported number.' },
+  ],
+  questions: [
+    { sentence: 3, question: 'The commentary credits lower hosting costs for the margin gain. Was the new committed-spend hosting account meant to move out of cost of revenue?' },
+    { sentence: 5, question: 'Does the 22% R&D increase include the committed cloud spend, or only the two engineering hires?' },
+  ],
+  summary: 'Revenue and net income tie, but seven of the twelve numbers in the commentary match the report and not the books, starting with gross margin.',
+};
+
+module.exports = { GL, MAPPING, REPORT, COMMENTARY, READING, PULLED_AT, ACTIVITY, ACCOUNTS };
+
+;return module.exports})();
+const DOMAIN=(function(){const module={exports:{}};const exports=module.exports;const require=function(){return SAMPLE};'use strict';
+// Report tie-out: checks a management report against the accounting data it came from, before it goes out.
+// A finance team has three things on the day the pack goes out: the GL journal lines exported from the ERP, the
+// mapping of accounts to report lines, and the report FP&A built (plus the commentary on top of it).
+// This file does every check and every number: it rebuilds each report line from the journal lines, checks that the
+// report adds up, finds the cause of each difference (an account counted on the wrong line, an account missing from
+// the mapping, transposed digits, a total that does not add up, an entry posted after the report was pulled), and
+// computes what each number in the commentary should have been.
+// The model only reads the commentary's prose into claims ("Gross margin expanded to 74.1%, up 2.6 points" is a
+// margin claim and a change claim on Gross profit). Nothing it says reaches the result without passing evalClaims().
+
+const S = require('./sample');
+const MAX = { gl: 60000, mapping: 5000, report: 300, sentences: 120 };
+
+const clean = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n || 160);
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s));
+const round2 = x => Math.round(x * 100) / 100;
+const TOL = 1; // dollars: report cells are whole dollars
+
+function splitCSV(text) {
+  text = String(text || '').replace(/^﻿/, ''); const first = text.split(/\r?\n/)[0] || '';
+  const cnt = c => first.split(c).length - 1; const d = [',', '\t', '|', ';'].sort((a, b) => cnt(b) - cnt(a))[0];
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i <= text.length; i++) {
+    const c = text[i];
+    if (c === undefined) { row.push(cur); if (row.some(x => x.trim())) rows.push(row); break; }
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === d) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(x => x.trim())) rows.push(row); row = []; }
+    else cur += c;
+  }
+  return rows;
+}
+const hkey = x => clean(x).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+function columns(header, spec) { const h = header.map(hkey); const out = {}; for (const [k, names] of Object.entries(spec)) out[k] = h.findIndex(x => names.includes(x)); return out; }
+const cell = (r, i) => i >= 0 ? clean(r[i]) : '';
+// "1,234.50", "$1,234", "(1,234)" and "-1234" all read as numbers; blank is null.
+function money(v) {
+  let s = String(v == null ? '' : v).trim(); if (!s) return null;
+  const neg = /^\(.*\)$/.test(s) || /^-/.test(s.replace(/^\$/, '')); s = s.replace(/[()$,\s]/g, '').replace(/^-/, '');
+  const n = parseFloat(s); return isFinite(n) ? (neg ? -n : n) : null;
+}
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+// A report column header to "YYYY-MM": "Nov 2026", "November 2026", "2026-11", "11/2026".
+function monthOf(h) {
+  const t = clean(h).toLowerCase(); let m;
+  if ((m = t.match(/(\d{4})[-\/](\d{1,2})\b/))) return m[1] + '-' + m[2].padStart(2, '0');
+  if ((m = t.match(/\b(\d{1,2})[-\/](\d{4})\b/))) return m[2] + '-' + m[1].padStart(2, '0');
+  if ((m = t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*'?(\d{4}|\d{2})\b/))) return (m[2].length === 2 ? '20' + m[2] : m[2]) + '-' + String(MONTHS.indexOf(m[1]) + 1).padStart(2, '0');
+  return null;
+}
+const monthLabel = k => { const [y, m] = k.split('-'); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+m - 1] + ' ' + y; };
+const lineKey = s => clean(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+const SUBTOTAL_RE = /^(total|net (income|loss|profit|earnings))\b|gross (profit|margin)|operating (income|loss|profit)|income before|profit before|loss before|^ebit/;
+const PL_TYPE = /income|revenue|expense|cost|cogs/i;
+const creditType = t => /income|revenue|gain/i.test(t) && !/expense/i.test(t);
+// Words people use for report lines in commentary.
+const ALIASES = { 'total revenue': ['revenue', 'revenues', 'total revenues', 'sales', 'net revenue', 'top line'], 'total cost of revenue': ['cogs', 'cost of revenue', 'cost of sales', 'cost of goods sold'],
+  'gross profit': ['gross margin', 'gross profit'], 'total operating expenses': ['operating expenses', 'opex', 'operating costs', 'total opex'], 'operating income': ['operating profit', 'ebit'],
+  'research and development': ['r and d', 'rd', 'r d', 'engineering'], 'sales and marketing': ['s and m', 'sm', 'go to market'], 'general and administrative': ['g and a', 'ga', 'g a'],
+  'net income': ['net profit', 'bottom line', 'net earnings', 'profit'], 'income before tax': ['pretax income', 'pre tax income', 'ebt'] };
+
+// Number tokens in commentary: "$4.21M", "6.2%", "2.6 points", "$461K", "1,250". Years and small counts are skipped.
+const NUM_RE = /(\$\s?)?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(%|percent\b|percentage points?\b|points?\b|pts\b|pp\b|bps\b|basis points\b|[kmb]\b|million\b|thousand\b|billion\b)?/gi;
+function numbersIn(text) {
+  const out = []; let m; NUM_RE.lastIndex = 0;
+  while ((m = NUM_RE.exec(String(text || '')))) {
+    const tok = m[0].trim(), whole = m[2].replace(/,/g, ''), suf = (m[4] || '').toLowerCase();
+    if (!m[1] && !suf && !m[3] && (/^(19|20)\d{2}$/.test(whole) || +whole < 100)) continue; // a year or a plain count like "two" written as 2
+    out.push(tok);
+  }
+  return out;
+}
+const normTok = s => String(s || '').toLowerCase().replace(/[\s$]/g, '').replace(/percent/g, '%').replace(/percentagepoints?|points?|pts|pp/g, 'pts');
+// Reads a stated figure: its value, its unit ($, %, pts) and how precise it is (half its last digit).
+function parseStated(text) {
+  const t = String(text || ''); NUM_RE.lastIndex = 0; const m = NUM_RE.exec(t); if (!m) return null;
+  const suf = (m[4] || '').toLowerCase(), dec = m[3] ? m[3].length - 1 : 0;
+  let v = parseFloat(m[2].replace(/,/g, '') + (m[3] || '')), scale = 1, unit = '$';
+  if (/^(k|thousand)/.test(suf)) scale = 1e3; else if (/^(m|million)/.test(suf)) scale = 1e6; else if (/^(b|billion)$/.test(suf) && suf !== 'bps') scale = 1e9;
+  if (suf === '%' || suf === 'percent') unit = '%'; else if (/^(points?|pts|pp|percentage points?)$/.test(suf)) unit = 'pts'; else if (/bps|basis/.test(suf)) { unit = 'pts'; scale = 0.01; }
+  const precision = Math.pow(10, -dec) * scale;
+  return { value: v * scale, unit, tol: unit === '$' ? Math.max(precision / 2, 0.5) : precision / 2 + 1e-9, dec, scale };
+}
+function sentencesOf(text) {
+  const t = String(text || '').replace(/\r\n?/g, '\n').replace(/\s+/g, ' ').trim(); if (!t) return [];
+  // Split after . ! ? followed by a space and a capital or digit, but not inside numbers like 4.21 or after "vs.".
+  const parts = t.split(/(?<=[.!?])\s+(?=[A-Z0-9"$(])/).filter(Boolean);
+  return parts.slice(0, MAX.sentences).map((s, i) => ({ n: i + 1, text: clean(s, 500), numbers: numbersIn(s) }));
+}
+
+// Reads the inputs. All empty means the built-in sample.
+function prepare(body) {
+  body = body || {}; const nl = s => String(s || '').replace(/\r\n?/g, '\n').trim();
+  const blank = !nl(body.gl) && !nl(body.mapping) && !nl(body.report) && !nl(body.commentary);
+  const inp = blank ? { gl: S.GL, mapping: S.MAPPING, report: S.REPORT, commentary: S.COMMENTARY, pulled_at: S.PULLED_AT } : body;
+  const isSample = blank || (nl(inp.gl) === nl(S.GL) && nl(inp.mapping) === nl(S.MAPPING) && nl(inp.report) === nl(S.REPORT) && nl(inp.commentary) === nl(S.COMMENTARY));
+  const warnings = [];
+
+  // GL journal lines.
+  const gr = splitCSV(inp.gl);
+  if (gr.length < 2) return { error: 'Add the GL export: a CSV of journal lines with account, date, debit and credit columns.' };
+  if (gr.length - 1 > MAX.gl) return { error: 'The GL export has more than ' + MAX.gl.toLocaleString('en-US') + ' lines. Export the report months only.' };
+  const gc = columns(gr[0], { id: ['entry_id', 'journal_id', 'je', 'je_number', 'document_number', 'transaction_id', 'id', 'entry'], date: ['date', 'posting_date', 'gl_date', 'transaction_date', 'accounting_date', 'period_date'],
+    posted: ['posted', 'posted_at', 'posted_on', 'created', 'created_at', 'entered', 'entry_date', 'date_created'], account: ['account', 'account_number', 'account_no', 'gl_account', 'acct', 'account_code'],
+    name: ['account_name', 'account_description', 'name', 'description_account'], type: ['account_type', 'type', 'acct_type', 'category'], debit: ['debit', 'debits', 'dr', 'debit_amount'],
+    credit: ['credit', 'credits', 'cr', 'credit_amount'], amount: ['amount', 'net_amount', 'net'], memo: ['memo', 'description', 'line_memo', 'narration'] });
+  if (gc.account < 0 || gc.date < 0 || ((gc.debit < 0 || gc.credit < 0) && gc.amount < 0)) return { error: 'The GL export needs account, date, and debit and credit columns (or one signed "amount" column, debits positive).' };
+  const accounts = new Map(), entries = [], badDates = [];
+  gr.slice(1).forEach((r, i) => {
+    const account = cell(r, gc.account).replace(/\s+/g, ''); if (!account) return;
+    const date = cell(r, gc.date); if (!isDate(date)) { badDates.push(i + 2); return; }
+    let dr = gc.debit >= 0 ? money(cell(r, gc.debit)) || 0 : 0, cr = gc.credit >= 0 ? money(cell(r, gc.credit)) || 0 : 0;
+    if (gc.debit < 0) { const a = money(cell(r, gc.amount)) || 0; if (a >= 0) dr = a; else cr = -a; }
+    if (dr < 0) { cr -= dr; dr = 0; } if (cr < 0) { dr -= cr; cr = 0; }
+    const posted = cell(r, gc.posted); const type = cell(r, gc.type), name = cell(r, gc.name);
+    if (!accounts.has(account)) accounts.set(account, { account, name, type });
+    const a = accounts.get(account); if (!a.name && name) a.name = name; if (!a.type && type) a.type = type;
+    entries.push({ row: i + 2, id: cell(r, gc.id) || 'row ' + (i + 2), date, posted: isDate(posted) ? posted : '', account, dr: round2(dr), cr: round2(cr), memo: cell(r, gc.memo) });
+  });
+  if (badDates.length) warnings.push(badDates.length + ' GL line' + (badDates.length > 1 ? 's have' : ' has') + ' no readable date (YYYY-MM-DD) and ' + (badDates.length > 1 ? 'were' : 'was') + ' skipped, first at row ' + badDates[0] + '.');
+  if (!entries.length) return { error: 'No journal lines could be read from the GL export. Dates must look like 2026-11-30.' };
+
+  // Mapping: account to report line.
+  const mr = splitCSV(inp.mapping);
+  if (mr.length < 2) return { error: 'Add the mapping: a CSV with an "account" column and a "report_line" column.' };
+  const mc = columns(mr[0], { account: ['account', 'account_number', 'gl_account', 'acct', 'account_code'], name: ['account_name', 'name', 'description'], line: ['report_line', 'line', 'pl_line', 'rollup', 'mapping', 'fs_line', 'report_category'], type: ['account_type', 'type'] });
+  if (mc.account < 0 || mc.line < 0) return { error: 'The mapping needs an "account" column and a "report_line" column.' };
+  if (mr.length - 1 > MAX.mapping) return { error: 'The mapping has more than ' + MAX.mapping + ' accounts.' };
+  const mapping = new Map(), twice = [];
+  mr.slice(1).forEach(r => {
+    const a = cell(r, mc.account).replace(/\s+/g, ''), line = cell(r, mc.line); if (!a || !line) return;
+    if (mapping.has(a) && lineKey(mapping.get(a)) !== lineKey(line)) twice.push(a + ' (' + mapping.get(a) + ' and ' + line + ')');
+    else mapping.set(a, line);
+    if (!accounts.has(a)) accounts.set(a, { account: a, name: cell(r, mc.name), type: cell(r, mc.type) });
+    const x = accounts.get(a); if (!x.name) x.name = cell(r, mc.name); if (!x.type && cell(r, mc.type)) x.type = cell(r, mc.type);
+  });
+  if (twice.length) warnings.push('The mapping sends ' + twice.length + ' account' + (twice.length > 1 ? 's' : '') + ' to two lines, so only the first counts: ' + twice.slice(0, 5).join(', ') + '.');
+  // Which accounts are P&L accounts: by type when the GL gives one, otherwise by mapping or by number (4000 and up).
+  for (const a of accounts.values()) {
+    a.pl = a.type ? PL_TYPE.test(a.type) && !/receivable|payable|liabilit|asset|equity|bank/i.test(a.type) : mapping.has(a.account) || (/^\d+$/.test(a.account) && +a.account.slice(0, 1) >= 4);
+    a.credit = a.type ? creditType(a.type) : /^[47]/.test(a.account) || /revenue|income|gain|sales/i.test(a.name || '');
+  }
+
+  // The report.
+  const rr = splitCSV(inp.report);
+  if (rr.length < 3) return { error: 'Add the report: a CSV with the line names in the first column and one column per month (and the budget, if any).' };
+  if (rr.length - 1 > MAX.report) return { error: 'The report has more than ' + MAX.report + ' rows.' };
+  const cols = [];
+  rr[0].forEach((h, i) => { if (!i) return; const header = clean(h, 40), month = monthOf(header), budget = /budget|plan|forecast|target/i.test(header);
+    if (month) cols.push({ i, key: 'c' + i, header, month, kind: budget ? 'budget' : 'actual' }); else if (header) warnings.push('Report column "' + header + '" has no month in its name, so it was not checked.'); });
+  const actual = cols.filter(c => c.kind === 'actual').sort((a, b) => b.month.localeCompare(a.month));
+  if (!actual.length) return { error: 'No report column names a month, like "Nov 2026" or "2026-11". Budget columns need a month too.' };
+  if (new Set(actual.map(c => c.month)).size < actual.length) return { error: 'Two actual columns in the report name the same month.' };
+  const current = actual[0], prior = actual[1] || null, budget = cols.find(c => c.kind === 'budget' && c.month === current.month) || null;
+  if (prior) prior.role = 'prior'; current.role = 'current'; if (budget) budget.role = 'budget';
+  const mappedLines = new Map(); for (const [a, l] of mapping) { const k = lineKey(l); if (!mappedLines.has(k)) mappedLines.set(k, { name: l, accounts: [] }); mappedLines.get(k).accounts.push(a); }
+  const lines = []; let blankCells = 0;
+  rr.slice(1).forEach((r, i) => {
+    const name = clean(r[0], 80); if (!name) return; const key = lineKey(name);
+    const values = {}; cols.forEach(c => { const v = money(r[c.i]); values[c.key] = v; if (v === null) blankCells++; });
+    if (cols.every(c => values[c.key] === null)) return; // a heading row
+    lines.push({ row: i + 2, name, key, values });
+  });
+  if (blankCells) warnings.push(blankCells + ' report cell' + (blankCells > 1 ? 's are' : ' is') + ' blank and read as not reported.');
+  const unmatched = [];
+  for (const [k, m] of mappedLines) { if (!lines.some(l => l.key === k)) unmatched.push(m.name); }
+  if (unmatched.length) warnings.push('The mapping names ' + unmatched.length + ' line' + (unmatched.length > 1 ? 's' : '') + ' the report does not have, so their accounts count only in net income: ' + unmatched.slice(0, 6).join(', ') + '.');
+  // Detail lines have mapped accounts; subtotals are recognized by name.
+  let lastAllAbove = -1;
+  lines.forEach((l, idx) => {
+    const m = mappedLines.get(l.key);
+    if (m) { l.kind = 'detail'; l.accounts = m.accounts; const types = m.accounts.map(a => accounts.get(a)); l.credit = types.some(t => t && t.pl && t.credit); }
+    else if (SUBTOTAL_RE.test(l.key)) { l.kind = /^total\b/.test(l.key) ? 'total' : 'running'; }
+    else { l.kind = 'detail'; l.accounts = []; l.credit = /revenue|income|sales|gain/.test(l.key) && !/expense|tax|cost/.test(l.key); l.unmapped = true; }
+  });
+  // Components of each subtotal: a "Total ..." row adds the detail rows since the previous subtotal; any other subtotal
+  // (gross profit, operating income, net income) is the previous running subtotal plus everything since it, signed.
+  let since = [];
+  lines.forEach((l, idx) => {
+    if (l.kind === 'detail') { since.push(idx); return; }
+    if (l.kind === 'total') {
+      const grp = since.filter(j => lines[j].kind === 'detail'); l.parts = grp.map(j => ({ idx: j, sign: 1 })); l.credit = grp.length ? lines[grp[0]].credit : false;
+      if (!grp.length) l.kind = 'label'; since = since.filter(j => !grp.includes(j)); since.push(idx); return;
+    }
+    l.credit = true; l.parts = (lastAllAbove >= 0 ? [{ idx: lastAllAbove, sign: 1 }] : []).concat(since.map(j => ({ idx: j, sign: lines[j].credit ? 1 : -1 })));
+    lastAllAbove = idx; since = [];
+  });
+  const lastRunning = lastAllAbove;
+  if (lastRunning >= 0 && /net (income|loss|profit|earnings)/.test(lines[lastRunning].key)) lines[lastRunning].isNet = true;
+  lines.filter(l => l.unmapped).forEach(l => warnings.push('No account in the mapping points to "' + l.name + '", so it cannot be rebuilt from the GL.'));
+
+  const pulledAt = isDate(inp.pulled_at) ? inp.pulled_at : isSample ? S.PULLED_AT : '';
+  if (!pulledAt) warnings.push('No report pull date was given, so every posted entry counts. Set it to find entries posted after the report was pulled.');
+  const sentences = sentencesOf(inp.commentary);
+  return { ctx: { entries, accounts, mapping, lines, cols, current, prior, budget, pulledAt, sentences, isSample, warnings } };
+}
+
+const fmt = v => v == null || !isFinite(v) ? 'n/a' : (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+const acctLabel = (ctx, a) => { const x = ctx.accounts.get(a); return a + (x && x.name ? ' ' + x.name : ''); };
+const colLabel = c => c.kind === 'budget' ? 'the ' + monthLabel(c.month) + ' budget' : monthLabel(c.month);
+const inMonth = (e, m) => e.date.slice(0, 7) === m;
+const counted = (ctx, e) => !ctx.pulledAt || !e.posted || e.posted <= ctx.pulledAt;
+// An account's activity in a month, in the direction of a line (credit-normal lines count credits as positive).
+function activity(ctx, acct, month, credit, opts) {
+  let v = 0; for (const e of ctx.entries) if (e.account === acct && inMonth(e, month) && (opts && opts.all ? true : counted(ctx, e))) v += credit ? e.cr - e.dr : e.dr - e.cr; return round2(v);
+}
+
+// Rebuilds every report cell from the GL and finds the cause of each difference. Independent of the commentary.
+function rebuild(ctx) {
+  if (ctx._rb) return ctx._rb;
+  const { lines, cols } = ctx, plAccts = [...ctx.accounts.values()].filter(a => a.pl);
+  const unmappedAccts = plAccts.filter(a => !ctx.mapping.has(a.account) || !lines.some(l => l.kind === 'detail' && (l.accounts || []).includes(a.account)));
+  const cellv = {}; // cellv[colKey][idx] = { reported, books, formula }
+  for (const c of cols) {
+    const R = {}; cellv[c.key] = R;
+    lines.forEach((l, idx) => {
+      const rep = l.values[c.key]; let books = null, formula = null;
+      if (l.kind === 'detail') books = c.kind === 'actual' ? (l.accounts.length ? round2(l.accounts.reduce((s, a) => s + activity(ctx, a, c.month, l.credit), 0)) : null) : rep;
+      else if (l.parts) {
+        const sum = side => { let s = 0; for (const p of l.parts) { const v = R[p.idx][side]; if (v == null) return null; s += p.sign * v; } return round2(s); };
+        formula = sum('reported'); books = sum('books');
+        if (books != null && l.isNet && c.kind === 'actual') books = round2(plAccts.reduce((s, a) => s + activity(ctx, a.account, c.month, true), 0));
+      }
+      R[idx] = { reported: rep, books, formula, foot: formula != null && rep != null ? round2(rep - formula) : 0 };
+    });
+  }
+  const diff = (c, idx) => { const x = cellv[c.key][idx]; return x.reported == null || x.books == null ? 0 : round2(x.reported - x.books); };
+
+  // Root causes, one group each.
+  const groups = []; const usedCells = new Set(); const mark = (c, idx) => usedCells.add(c.key + ':' + idx);
+  for (const c of cols) {
+    const R = cellv[c.key];
+    // A total that does not add up in the report itself.
+    lines.forEach((l, idx) => { const x = R[idx]; if (!l.parts || Math.abs(x.foot) <= TOL) return;
+      const carried = lines.map((m, j) => j).filter(j => j > idx && lines[j].parts && reaches(lines, j, idx) && Math.abs(diff(c, j)) > TOL).map(j => lines[j].name);
+      groups.push({ type: 'does not add up', col: c.key, lines: [l.name], amount: x.foot,
+        text: colLabel(c) + ': ' + l.name + ' shows ' + fmt(x.reported) + ', but its parts add up to ' + fmt(x.formula) + ' (' + fmt(Math.abs(x.foot)) + (x.foot > 0 ? ' more' : ' less') + ').' + (carried.length ? ' ' + listText(carried) + ' carr' + (carried.length > 1 ? 'y' : 'ies') + ' the same error.' : ''),
+        fix: 'Correct the total to ' + fmt(x.formula) + '.', cells: [{ col: c.key, idx }] }); mark(c, idx); });
+    if (c.kind !== 'actual') continue;
+    const breaks = lines.map((l, idx) => ({ l, idx, d: diff(c, idx) })).filter(b => b.l.kind === 'detail' && Math.abs(b.d) > TOL);
+    const done = new Set();
+    // An amount counted on one line in the report and another in the books: the two differences cancel.
+    for (const a of breaks) for (const b of breaks) {
+      if (done.has(a.idx) || done.has(b.idx) || a.idx >= b.idx) continue;
+      const sa = a.l.credit ? 1 : -1, sb = b.l.credit ? 1 : -1; if (Math.abs(sa * a.d + sb * b.d) > TOL) continue;
+      const amt = Math.abs(a.d), into = a.d > 0 ? a : b, outOf = a.d > 0 ? b : a; // the report line that is too high received it
+      const acct = (outOf.l.accounts || []).find(x => Math.abs(Math.abs(activity(ctx, x, c.month, outOf.l.credit)) - amt) <= TOL);
+      const ents = acct ? entriesFor(ctx, [acct], c.month) : [];
+      groups.push({ type: acct ? 'on the wrong line' : 'moved between lines', col: c.key, lines: [outOf.l.name, into.l.name], amount: amt, account: acct || null,
+        text: colLabel(c) + ': ' + (acct ? acctLabel(ctx, acct) + ' (' + fmt(amt) + ') belongs in ' + outOf.l.name + ' under the mapping, but the report counts it in ' + into.l.name + '.' : fmt(amt) + ' sits in ' + into.l.name + ' in the report and in ' + outOf.l.name + ' in the books.') + ' The two differences cancel, so the totals below them still tie.',
+        fix: acct ? 'Move ' + acct + ' back to ' + outOf.l.name + ', or change the mapping if the report is right.' : 'Find which accounts moved and correct the report or the mapping.', entries: ents, cells: [{ col: c.key, idx: a.idx }, { col: c.key, idx: b.idx }] });
+      done.add(a.idx); done.add(b.idx); mark(c, a.idx); mark(c, b.idx);
+    }
+    for (const b of breaks) {
+      if (done.has(b.idx)) continue; const rep = cellv[c.key][b.idx].reported, books = cellv[c.key][b.idx].books; let g = null;
+      if (b.l.unmapped) g = { type: 'no accounts mapped', text: colLabel(c) + ': no account maps to ' + b.l.name + ', so its ' + fmt(rep) + ' cannot be traced to the GL.', fix: 'Add its accounts to the mapping.' };
+      const um = !g && unmappedAccts.find(a => Math.abs(activity(ctx, a.account, c.month, b.l.credit) - b.d) <= TOL && Math.abs(b.d) > TOL);
+      if (um) g = { type: 'missing from the mapping', account: um.account, text: colLabel(c) + ': ' + b.l.name + ' is ' + fmt(Math.abs(b.d)) + (b.d > 0 ? ' higher' : ' lower') + ' in the report, which is exactly the activity on ' + acctLabel(ctx, um.account) + '. That account is not in the mapping, so the report includes it and the mapping cannot.', fix: 'Add ' + um.account + ' to the mapping as ' + b.l.name + '.', entries: entriesFor(ctx, [um.account], c.month) };
+      if (!g && transposed(rep, books)) g = { type: 'transposed digits', text: colLabel(c) + ': ' + b.l.name + ' shows ' + fmt(rep) + '; the GL gives ' + fmt(books) + '. Two digits look swapped (the difference, ' + fmt(Math.abs(b.d)) + ', divides by 9).', fix: 'Correct the cell to ' + fmt(books) + '.' };
+      if (!g) { const e = entryMatch(ctx, b.l.accounts || [], c.month, Math.abs(b.d)); if (e) g = { type: 'one entry', text: colLabel(c) + ': ' + b.l.name + ' is ' + fmt(Math.abs(b.d)) + (b.d > 0 ? ' higher' : ' lower') + ' in the report, the same amount as entry ' + e.id + ' (' + e.memo + ', dated ' + e.date + ')' + (inMonth(e, c.month) ? '. The report may have ' + (b.d > 0 ? 'counted it twice.' : 'missed it.') : ', which falls outside the month. The report may have counted it in the wrong month.'), fix: 'Check entry ' + e.id + '.', entries: [e] }; }
+      if (!g) g = { type: 'not explained', text: colLabel(c) + ': ' + b.l.name + ' shows ' + fmt(rep) + '; the GL gives ' + fmt(books) + ' (' + fmt(Math.abs(b.d)) + (b.d > 0 ? ' higher' : ' lower') + ' in the report). No single account or entry accounts for it.', fix: 'Compare the report\'s source for this line with the accounts listed.', entries: [] };
+      groups.push(Object.assign({ col: c.key, lines: [b.l.name], amount: Math.abs(b.d), cells: [{ col: c.key, idx: b.idx }] }, g)); mark(c, b.idx);
+    }
+    // Accounts that are not in the mapping and did not explain a line: still show them.
+    for (const a of unmappedAccts) { const v = activity(ctx, a.account, c.month, true); if (Math.abs(v) <= TOL || groups.some(g => g.account === a.account && g.col === c.key)) continue;
+      groups.push({ type: 'missing from the mapping', col: c.key, lines: [], amount: Math.abs(v), account: a.account, text: colLabel(c) + ': ' + acctLabel(ctx, a.account) + ' had ' + fmt(Math.abs(v)) + ' of activity and is not in the mapping, so no report line can be traced to it. It still counts in net income from the GL.', fix: 'Add ' + a.account + ' to the mapping.', entries: entriesFor(ctx, [a.account], c.month), cells: [] }); }
+  }
+  groups.forEach((g, i) => { g.id = i + 1; g.period = colLabel(cols.find(c => c.key === g.col)); });
+  // Subtotal differences that flow from the causes above, with what each cause adds to them.
+  const flows = [];
+  for (const c of cols) lines.forEach((l, idx) => { if (!l.parts) return; const d = diff(c, idx); if (Math.abs(d) <= TOL || usedCells.has(c.key + ':' + idx)) return;
+    const from = groups.filter(g => g.col === c.key && !(l.isNet && g.type === 'missing from the mapping')).filter(g => {
+      const contrib = g.type === 'does not add up' ? g.cells.reduce((s, x) => s + reachSign(lines, idx, x.idx) * cellv[c.key][x.idx].foot, 0) : g.cells.reduce((s, x) => s + reachSign(lines, idx, x.idx) * diff(c, x.idx), 0);
+      return Math.abs(contrib) > TOL; }).map(g => g.id);
+    flows.push({ col: c.key, idx, line: l.name, diff: d, from }); });
+
+  // Entries dated in a reported month but posted after the report was pulled.
+  const late = [];
+  if (ctx.pulledAt) { const months = cols.filter(c => c.kind === 'actual').map(c => c.month); const byId = new Map();
+    ctx.entries.filter(e => e.posted && e.posted > ctx.pulledAt && months.includes(e.date.slice(0, 7))).forEach(e => { if (!byId.has(e.id)) byId.set(e.id, []); byId.get(e.id).push(e); });
+    for (const [id, es] of byId) { const pl = es.filter(e => (ctx.accounts.get(e.account) || {}).pl); if (!pl.length) continue;
+      const effect = pl.map(e => { const l = lines.find(x => x.kind === 'detail' && (x.accounts || []).includes(e.account)); const v = l ? (l.credit ? e.cr - e.dr : e.dr - e.cr) : e.cr - e.dr; return { account: e.account, line: l ? l.name : null, amount: round2(v) }; });
+      const ni = round2(pl.reduce((s, e) => s + e.cr - e.dr, 0)), first = es[0];
+      late.push({ id, date: first.date, posted: first.posted, memo: first.memo, effect, net_income: ni,
+        text: id + ' (' + first.memo + ') is dated ' + first.date + ' but was posted ' + first.posted + ', after the report was pulled on ' + ctx.pulledAt + '. ' + effect.map(x => (x.line || acctLabel(ctx, x.account)) + ' would be ' + fmt(Math.abs(x.amount)) + (x.amount > 0 ? ' higher' : ' lower')).join('; ') + ', and net income ' + fmt(Math.abs(ni)) + (ni > 0 ? ' higher.' : ' lower.') }); } }
+  // Journal entries whose debits and credits do not match.
+  const sums = new Map(); ctx.entries.forEach(e => { const s = sums.get(e.id) || { dr: 0, cr: 0 }; s.dr += e.dr; s.cr += e.cr; sums.set(e.id, s); });
+  const unbalanced = [...sums].filter(([, s]) => Math.abs(s.dr - s.cr) > 0.01).map(([id, s]) => id + ' (' + fmt(s.dr) + ' debits, ' + fmt(s.cr) + ' credits)');
+
+  // The check most people run: does revenue and net income match the GL?
+  const cur = ctx.current, revIdx = lines.findIndex(l => l.kind === 'total' && /revenue|sales/.test(l.key)), revI = revIdx >= 0 ? revIdx : lines.findIndex(l => l.kind === 'detail' && l.credit), netI = lines.findIndex(l => l.isNet);
+  const tie = i => i < 0 ? null : { line: lines[i].name, reported: cellv[cur.key][i].reported, books: cellv[cur.key][i].books, ties: Math.abs(diff(cur, i)) <= TOL };
+  const topline = { revenue: tie(revI), net_income: tie(netI) }; topline.passes = !!(topline.revenue && topline.revenue.ties && topline.net_income && topline.net_income.ties);
+  const actualCells = cols.filter(c => c.kind === 'actual').reduce((s, c) => s + lines.filter((l, i) => cellv[c.key][i].books != null && cellv[c.key][i].reported != null).length, 0);
+  const tiedCells = cols.filter(c => c.kind === 'actual').reduce((s, c) => s + lines.filter((l, i) => cellv[c.key][i].books != null && cellv[c.key][i].reported != null && Math.abs(diff(c, i)) <= TOL).length, 0);
+  ctx._rb = { cellv, diff, groups, flows, late, unbalanced, unmappedAccts: unmappedAccts.map(a => a.account), topline, actualCells, tiedCells };
+  return ctx._rb;
+}
+// Does subtotal j include line i, directly or through another subtotal?
+function reaches(lines, j, i) { const l = lines[j]; if (!l.parts) return false; return l.parts.some(p => p.idx === i || reaches(lines, p.idx, i)); }
+// The sign with which line i enters subtotal j (0 if it does not).
+function reachSign(lines, j, i) { const l = lines[j]; if (!l.parts) return 0; let s = 0; for (const p of l.parts) s += p.idx === i ? p.sign : p.sign * reachSign(lines, p.idx, i); return s; }
+function listText(a) { return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function transposed(a, b) { if (a == null || b == null) return false; const x = String(Math.round(Math.abs(a))), y = String(Math.round(Math.abs(b))); if (x.length !== y.length || x === y) return false;
+  const d = []; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) d.push(i); return d.length === 2 && d[1] === d[0] + 1 && x[d[0]] === y[d[1]] && x[d[1]] === y[d[0]]; }
+function entriesFor(ctx, accts, month) { return ctx.entries.filter(e => accts.includes(e.account) && inMonth(e, month) && counted(ctx, e)).slice(0, 12).map(e => ({ id: e.id, date: e.date, posted: e.posted, account: e.account, amount: round2(e.dr || e.cr), side: e.dr ? 'debit' : 'credit', memo: e.memo })); }
+function entryMatch(ctx, accts, month, amt) {
+  const start = Date.parse(month + '-01'), end = Date.parse(month + '-01'); const nextM = new Date(end); nextM.setUTCMonth(nextM.getUTCMonth() + 1);
+  const near = e => { const t = Date.parse(e.date); return inMonth(e, month) || (t >= start - 5 * 864e5 && t < nextM.getTime() + 5 * 864e5); };
+  const e = ctx.entries.find(e => accts.includes(e.account) && near(e) && Math.abs((e.dr || e.cr) - amt) <= TOL);
+  return e ? { id: e.id, date: e.date, posted: e.posted, account: e.account, amount: round2(e.dr || e.cr), side: e.dr ? 'debit' : 'credit', memo: e.memo } : null;
+}
+
+// ---- Commentary claims ----
+const KINDS = { value: '$', change_abs: '$', vs_budget_abs: '$', change_pct: '%', vs_budget_pct: '%', share: '%', share_change: 'pts' };
+const UP = /\b(up|rose|rise|rising|grew|grow|growing|increase[sd]?|expanded|expand|higher|gain(ed)?|climbed|jumped|improved|ahead)\b/i, DOWN = /\b(down|fell|fall|declined?|decrease[sd]?|lower|dropped|contracted|shrank|slipped|narrowed|compressed)\b/i;
+const OVER = /\b(over|above|exceed(ed|s)?|ahead of|more than)\b/i, UNDER = /\b(under|below|less than|short of|favorable to)\b/i;
+function findLine(ctx, name) {
+  const k = lineKey(name); if (!k) return -1; let i = ctx.lines.findIndex(l => l.key === k); if (i >= 0) return i;
+  for (const [canon, al] of Object.entries(ALIASES)) if (canon === k || al.includes(k)) { i = ctx.lines.findIndex(l => l.key === canon || (ALIASES[canon] || []).includes(l.key)); if (i >= 0) return i; }
+  return -1;
+}
+const revenueIdx = ctx => { const i = ctx.lines.findIndex(l => l.kind === 'total' && /revenue|sales/.test(l.key)); return i >= 0 ? i : ctx.lines.findIndex(l => /revenue|sales/.test(l.key)); };
+function colFor(ctx, p) { return p === 'prior' ? ctx.prior : p === 'budget' ? ctx.budget : ctx.current; }
+// What a claim's figure is, computed from the report's own cells and from the books (GL for actuals, the budget's own
+// lines for the budget). Returns null when the report lacks a column the claim needs.
+function figure(ctx, claim, side) {
+  const rb = rebuild(ctx), v = (idx, col) => { if (!col) return null; const x = rb.cellv[col.key][idx]; return side === 'report' ? x.reported : x.books; };
+  const L = claim.idx, O = claim.of_idx, cur = ctx.current, pr = ctx.prior, bu = ctx.budget, pct = (a, b) => a == null || b == null || !b ? null : (a - b) / Math.abs(b) * 100;
+  switch (claim.kind) {
+    case 'value': return v(L, colFor(ctx, claim.period));
+    case 'change_abs': return v(L, cur) == null || v(L, pr) == null ? null : v(L, cur) - v(L, pr);
+    case 'change_pct': return pct(v(L, cur), v(L, pr));
+    case 'vs_budget_abs': return v(L, cur) == null || v(L, bu) == null ? null : v(L, cur) - v(L, bu);
+    case 'vs_budget_pct': return pct(v(L, cur), v(L, bu));
+    case 'share': { const c = colFor(ctx, claim.period), a = v(L, c), b = v(O, c); return a == null || !b ? null : a / b * 100; }
+    case 'share_change': { const s = c => { const a = v(L, c), b = v(O, c); return a == null || !b ? null : a / b * 100; }; const a = s(cur), b = s(pr); return a == null || b == null ? null : a - b; }
+  }
+  return null;
+}
+// Shows a computed figure the way the claim was written: "$2.47M", "70.3%", "down 1.2 points".
+function shown(claim, v) {
+  if (v == null || !isFinite(v)) return 'n/a'; const p = claim.parsed, dir = ['change_abs', 'change_pct', 'share_change'].includes(claim.kind) ? (v >= 0 ? 'up ' : 'down ') : /vs_budget/.test(claim.kind) ? '' : '';
+  const tail = /vs_budget/.test(claim.kind) ? (v >= 0 ? ' over' : ' under') : '', a = dir || tail ? Math.abs(v) : v;
+  let s;
+  if (p.unit === '$') { const sc = p.scale >= 1e6 ? 1e6 : p.scale >= 1e3 ? 1e3 : 1, suf = sc === 1e6 ? 'M' : sc === 1e3 ? 'K' : ''; s = (a < 0 ? '-$' : '$') + (Math.abs(a) / sc).toLocaleString('en-US', { minimumFractionDigits: sc === 1 ? 0 : p.dec, maximumFractionDigits: sc === 1 ? 0 : p.dec }) + suf; }
+  else s = a.toFixed(Math.max(1, p.dec)) + (p.unit === '%' ? '%' : ' points');
+  return dir + s + tail;
+}
+// Checks the model's reading of the commentary and computes every claim's figure in code.
+function evalClaims(ctx, plan) {
+  plan = plan || {}; const rb = rebuild(ctx); const out = [], rejected = [], notCheckable = [];
+  const S_ = n => ctx.sentences.find(s => s.n === n);
+  (Array.isArray(plan.claims) ? plan.claims : []).slice(0, 80).forEach(raw => {
+    const c = { sentence: parseInt(raw && raw.sentence, 10), line: clean(raw && raw.line, 80), kind: clean(raw && raw.kind, 20).toLowerCase(), stated: clean(raw && raw.stated, 40), direction: clean(raw && raw.direction, 10).toLowerCase(), period: clean(raw && raw.period, 10).toLowerCase() || 'current', of: clean(raw && raw.of, 80) };
+    const what = 'Sentence ' + (c.sentence || '?') + ': ' + (c.stated || '(no figure)') + ' as ' + (c.kind || '?') + ' of ' + (c.line || '?'); const rej = why => rejected.push({ what, why });
+    const s = S_(c.sentence); if (!s) return rej('Sentence ' + raw.sentence + ' is not in the commentary.');
+    if (!KINDS[c.kind]) return rej('"' + c.kind + '" is not a kind of claim the checks know.');
+    c.parsed = parseStated(c.stated); if (!c.parsed) return rej('No figure in "' + c.stated + '".');
+    if (!s.numbers.some(t => normTok(t) === normTok(c.stated) || normTok(c.stated).startsWith(normTok(t)) && normTok(t).length >= normTok(c.stated).length - 3)) return rej('"' + c.stated + '" is not written in sentence ' + c.sentence + '.');
+    const need = KINDS[c.kind]; if (c.parsed.unit !== need && !(need === 'pts' && c.parsed.unit === '%')) return rej('A ' + c.kind.replace(/_/g, ' ') + ' claim needs a figure in ' + (need === '$' ? 'dollars' : need === '%' ? 'percent' : 'points') + '; "' + c.stated + '" is not.');
+    c.idx = findLine(ctx, c.line); if (c.idx < 0) return rej('"' + c.line + '" is not a line in the report.');
+    c.line = ctx.lines[c.idx].name;
+    if (/share/.test(c.kind)) { c.of_idx = c.of ? findLine(ctx, c.of) : revenueIdx(ctx); if (c.of_idx < 0) return rej('"' + (c.of || 'revenue') + '" is not a line in the report.'); c.of = ctx.lines[c.of_idx].name; }
+    if (!['current', 'prior', 'budget'].includes(c.period)) return rej('Period must be current, prior or budget.');
+    if (/change/.test(c.kind) && !ctx.prior) return rej('The report has no prior month, so a change cannot be checked.');
+    if (/vs_budget/.test(c.kind) && !ctx.budget) return rej('The report has no budget column for ' + monthLabel(ctx.current.month) + '.');
+    if (c.period === 'budget' && !ctx.budget) return rej('The report has no budget column.'); if (c.period === 'prior' && !ctx.prior) return rej('The report has no prior month.');
+    const signed = /change|vs_budget/.test(c.kind);
+    if (signed) {
+      const words = /vs_budget/.test(c.kind) ? { pos: OVER, neg: UNDER, p: 'over', n: 'under' } : { pos: UP, neg: DOWN, p: 'up', n: 'down' };
+      if (c.direction !== words.p && c.direction !== words.n) return rej('Give the direction: "' + words.p + '" or "' + words.n + '".');
+      if (!(c.direction === words.p ? words.pos : words.neg).test(s.text)) return rej('Sentence ' + c.sentence + ' does not say "' + c.direction + '" in any form.');
+    }
+    if (out.some(o => o.sentence === c.sentence && o.idx === c.idx && o.kind === c.kind && o.period === c.period && o.stated === c.stated)) return rej('Duplicate claim.');
+    const statedV = signed && (c.direction === 'down' || c.direction === 'under') ? -c.parsed.value : c.parsed.value;
+    const books = figure(ctx, c, 'books'), report = figure(ctx, c, 'report');
+    const ok = v => v != null && Math.abs(v - statedV) <= c.parsed.tol;
+    c.value = statedV; c.books = books; c.report = report; c.books_shown = shown(c, books); c.report_shown = shown(c, report);
+    c.verdict = books == null ? 'cannot check' : ok(books) ? 'ties' : ok(report) ? 'report only' : 'wrong';
+    // Which causes touch this claim: any group on a cell the claim reads, directly or through a subtotal.
+    const reads = [c.idx].concat(c.of_idx != null ? [c.of_idx] : []), colsRead = c.kind === 'value' || c.kind === 'share' ? [colFor(ctx, c.period)] : /change/.test(c.kind) ? [ctx.current, ctx.prior] : [ctx.current, ctx.budget];
+    c.because = c.verdict === 'ties' ? [] : rb.groups.filter(g => colsRead.some(col => col && col.key === g.col) && g.cells.some(x => reads.some(r => r === x.idx || reaches(ctx.lines, r, x.idx)))).map(g => g.id);
+    c.text = s.text;
+    c.why = c.verdict === 'ties' ? 'Matches the books' + (c.report != null && !ok(report) ? ' (the report\'s own cells give ' + c.report_shown + ')' : '') + '.'
+      : c.verdict === 'report only' ? 'Matches the report, but the books give ' + c.books_shown + '.'
+      : c.verdict === 'wrong' ? 'The books give ' + c.books_shown + ' and the report ' + c.report_shown + '.' : 'The report has no figure for this.';
+    delete c.parsed.scale; out.push(c);
+  });
+  (Array.isArray(plan.not_checkable) ? plan.not_checkable : []).slice(0, 40).forEach(x => { const n = parseInt(x && x.sentence, 10), s = S_(n); if (!s) return rejected.push({ what: 'Not checkable: sentence ' + (x && x.sentence), why: 'That sentence is not in the commentary.' });
+    if (!notCheckable.some(y => y.sentence === n)) notCheckable.push({ sentence: n, text: s.text, reason: clean(x.reason, 200) || 'Not a figure the P&L can confirm.' }); });
+  // Numbers in the commentary that no claim checks and no sentence marked as not checkable explains.
+  const unread = [];
+  ctx.sentences.forEach(s => { if (notCheckable.some(x => x.sentence === s.n)) return; s.numbers.forEach(t => { if (!out.some(c => c.sentence === s.n && (normTok(c.stated) === normTok(t) || normTok(c.stated).startsWith(normTok(t))))) unread.push({ sentence: s.n, number: t, text: s.text }); }); });
+  out.forEach(c => { delete c.idx; delete c.of_idx; });
+  return { claims: out, rejected, not_checkable: notCheckable, unread };
+}
+
+// Reads the commentary with simple patterns: one figure per sentence, the line named in it, and the kind from the
+// words around the figure. Sentences with more than one figure are left unread, so they show up as not checked.
+function keywordReading(ctx) {
+  const claims = [], nc = [];
+  const names = []; ctx.lines.forEach(l => { names.push([l.key, l.name]); for (const [canon, al] of Object.entries(ALIASES)) if (canon === l.key) al.forEach(a => names.push([a, l.name])); });
+  names.sort((a, b) => b[0].length - a[0].length);
+  ctx.sentences.forEach(s => {
+    if (/\b(expect|forecast|will|plan to|outlook|guidance|project(ed)?)\b/i.test(s.text)) { if (s.numbers.length) nc.push({ sentence: s.n, reason: 'Looks like a forecast.' }); return; }
+    if (s.numbers.length !== 1) return;
+    const k = ' ' + lineKey(s.text) + ' '; const hit = names.find(([a]) => k.includes(' ' + a + ' ')); if (!hit) return;
+    const tok = s.numbers[0], p = parseStated(tok); if (!p) return; let kind = null, direction;
+    if (p.unit === '%' && /\bof (total )?revenue\b|\bmargin\b/i.test(s.text)) kind = 'share';
+    else if (p.unit === '%' && (UP.test(s.text) || DOWN.test(s.text))) { kind = 'change_pct'; direction = UP.test(s.text) ? 'up' : 'down'; }
+    else if (p.unit === '$' && /budget/i.test(s.text) && (OVER.test(s.text) || UNDER.test(s.text))) { kind = 'vs_budget_abs'; direction = OVER.test(s.text) ? 'over' : 'under'; }
+    else if (p.unit === '$' && !UP.test(s.text) && !DOWN.test(s.text)) kind = 'value';
+    if (!kind) return; const line = /\bmargin\b/i.test(s.text) && kind === 'share' && /gross/i.test(s.text) ? (ctx.lines.find(l => /gross/.test(l.key)) || { name: hit[1] }).name : hit[1];
+    claims.push(Object.assign({ sentence: s.n, line, kind, stated: tok }, direction ? { direction } : {}));
+  });
+  return { claims, not_checkable: nc };
+}
+
+// The full result. The plan is a reading of the commentary (from the agent, the stored sample reading, or patterns).
+function build(ctx, plan, source) {
+  plan = plan || {}; const rb = rebuild(ctx), ev = evalClaims(ctx, plan), cols = ctx.cols;
+  const table = ctx.lines.map((l, idx) => ({ line: l.name, kind: l.kind, accounts: l.accounts || [], cells: Object.fromEntries(cols.map(c => { const x = rb.cellv[c.key][idx]; return [c.key, { reported: x.reported, books: x.books, diff: x.reported == null || x.books == null ? null : round2(x.reported - x.books), foot: x.foot }]; })) }));
+  // Questions for the controller: one per cause, one per late entry, then the agent's.
+  const questions = rb.groups.map(g => ({ from: 'check', ref: 'cause ' + g.id, question: g.text + ' ' + g.fix }))
+    .concat(rb.late.map(l => ({ from: 'late', ref: l.id, question: l.text + ' Should the report include it?' })))
+    .concat(ev.unread.length ? [{ from: 'unread', ref: 'commentary', question: 'These figures in the commentary were not checked: ' + ev.unread.map(u => u.number + ' (sentence ' + u.sentence + ')').join(', ') + '.' }] : [])
+    .concat((Array.isArray(plan.questions) ? plan.questions : []).slice(0, 12).map(q => ({ from: 'agent', ref: q && q.sentence ? 'sentence ' + parseInt(q.sentence, 10) : 'agent', question: clean(q && q.question, 300) })).filter(q => q.question));
+  const n = { claims: ev.claims.length, ties: ev.claims.filter(c => c.verdict === 'ties').length, report_only: ev.claims.filter(c => c.verdict === 'report only').length, wrong: ev.claims.filter(c => c.verdict === 'wrong').length };
+  // The demo hook: a commentary figure that the books contradict, margins first (they hide the most), then budget
+  // comparisons, then the rest; within a kind, the furthest from the books.
+  const RANK = ['share', 'share_change', 'vs_budget_abs', 'vs_budget_pct', 'change_pct', 'change_abs', 'value'];
+  const off = ev.claims.filter(c => c.verdict !== 'ties' && c.books != null).sort((a, b) => RANK.indexOf(a.kind) - RANK.indexOf(b.kind) || score(b) - score(a));
+  const main = off[0] || null, chg = main && main.kind === 'share' ? off.find(c => c.kind === 'share_change' && c.line === main.line) : null;
+  const hook = main ? { sentence: main.sentence, line: main.line, kind: main.kind, text: main.text, reported: (main.direction ? main.direction + ' ' : '') + main.stated, books: main.books_shown,
+    change: chg ? { reported: chg.direction + ' ' + chg.stated, books: chg.books_shown } : null, because: main.because } : null;
+  return {
+    source, note: source === 'rules' ? 'The commentary was read with simple patterns: one figure per sentence. A model key reads all of it.' : source === 'sample' ? 'No model key is set, so the sample commentary uses a stored reading. The checks and every number still run in code.' : '',
+    company_period: monthLabel(ctx.current.month), pulled_at: ctx.pulledAt,
+    columns: cols.map(c => ({ key: c.key, header: c.header, kind: c.kind, role: c.role || null, month: c.month })),
+    table, causes: rb.groups, flows: rb.flows, late: rb.late, unbalanced: rb.unbalanced, topline: rb.topline,
+    claims: ev.claims, not_checkable: ev.not_checkable, unread: ev.unread, rejected: ev.rejected, questions, hook,
+    agent_summary: clean(plan.summary, 300),
+    counts: { cells: rb.actualCells, tied: rb.tiedCells, causes: rb.groups.length, late: rb.late.length, claims: n.claims, ties: n.ties, report_only: n.report_only, wrong: n.wrong, not_checkable: ev.not_checkable.length, unread: ev.unread.length, numbers: ctx.sentences.reduce((s, x) => s + x.numbers.length, 0) },
+    warnings: ctx.warnings.concat(rb.unbalanced.length ? ['Journal entries whose debits and credits do not match: ' + rb.unbalanced.slice(0, 5).join(', ') + '.'] : []),
+  };
+}
+function score(c) { const d = Math.abs((c.books || 0) - c.value); return c.parsed.unit === '$' ? d / Math.max(Math.abs(c.value), 1) * 100 : d * (c.kind === 'share' ? 3 : 1); }
+
+function base(ctx) { return ctx.isSample ? build(ctx, S.READING, 'sample') : build(ctx, keywordReading(ctx), 'rules'); }
+
+const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function causesCSV(r) { return ['cause,period,type,lines,amount,account,explanation,fix'].concat(r.causes.map(g => [g.id, g.period, g.type, g.lines.join(' / '), Math.round(g.amount), g.account || '', g.text, g.fix].map(q).join(','))).join('\n') + '\n'; }
+function claimsCSV(r) { return ['sentence,line,kind,stated,books,report,verdict,causes,text'].concat(r.claims.map(c => [c.sentence, c.line, c.kind, (c.direction ? c.direction + ' ' : '') + c.stated, c.books_shown, c.report_shown, c.verdict, c.because.join(' '), c.text].map(q).join(','))).join('\n') + '\n'; }
+function tieoutCSV(r) { const cs = r.columns; return ['line,' + cs.map(c => q(c.header + ' reported') + ',' + q(c.header + (c.kind === 'budget' ? ' adds up to' : ' from GL'))).join(',')].concat(r.table.map(t => q(t.line) + ',' + cs.map(c => { const x = t.cells[c.key]; return (x.reported == null ? '' : x.reported) + ',' + (x.books == null ? '' : x.books); }).join(','))).join('\n') + '\n'; }
+
+module.exports = { prepare, rebuild, evalClaims, keywordReading, build, base, parseStated, numbersIn, sentencesOf, monthOf, money, transposed, findLine, causesCSV, claimsCSV, tieoutCSV, fmt, monthLabel };
+
+;return module.exports})();
+
+const D=DOMAIN,S=SAMPLE,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=['gl','mapping','report','commentary'];
+let api=((window.APP_CONFIG||{}).apiBase||'').replace(/\/$/,''),info=null,R=null,CTX=null;
+const inputs=()=>Object.assign(Object.fromEntries(F.map(k=>[k,$(k).value])),{pulled_at:$('pulled').value});
+function local(){const p=D.prepare(inputs());if(p.error){msg(p.error);return null}CTX=p.ctx;return D.base(p.ctx)}
+function msg(t){const m=$('amsg');m.textContent=t||'';m.style.display=t?'block':'none'}
+function modeText(r,model){return (r.source==='agent'?'The agent read the commentary'+(model?' ('+model+')':'')+'. ':'')+(r.note||'')}
+const VC={ties:['ties',''],'report only':['report only','b'],wrong:['wrong','b'],'cannot check':['n/a','g']};
+const vtag=v=>'<span class="v '+VC[v][1]+'">'+VC[v][0]+'</span>';
+const KN={value:'',change_pct:'change',change_abs:'change',vs_budget_abs:'vs budget',vs_budget_pct:'vs budget',share:'share',share_change:'share change'};
+const lineName=c=>/share/.test(c.kind)&&/gross profit/i.test(c.line)?'gross margin':c.kind==='share'?c.line+' as a share of '+c.of.toLowerCase():c.line;
+const money=v=>v==null?'':(v<0?'(':'')+Math.abs(Math.round(v)).toLocaleString('en-US')+(v<0?')':'');
+function steps(r){const t=r.topline,k=CTX?D.build(CTX,D.keywordReading(CTX),'rules'):null,c=r.counts;
+ const rows=[['Top-line tie-out',t.passes?'Looks clean: '+(t.revenue?t.revenue.line.toLowerCase():'revenue')+' and '+(t.net_income?t.net_income.line.toLowerCase():'net income')+' match the GL to the dollar.':'Revenue or net income does not match the GL.'],
+  ['Code checks, line by line',c.causes+' cause'+(c.causes===1?'':'s')+' behind '+(c.cells-c.tied)+' of '+c.cells+' report cells that differ from the GL'+(c.late?', and '+c.late+' entry posted after the pull':'')+'.']];
+ if(k&&r.source!=='rules')rows.push(['Commentary read with patterns',k.counts.claims+' of '+c.numbers+' figures read; '+(k.counts.report_only+k.counts.wrong)+' match the report and not the books.']);
+ rows.push([r.source==='rules'?'Commentary read with patterns':'With the agent reading the commentary',c.claims+' of '+c.numbers+' figures read'+(c.not_checkable?' ('+c.not_checkable+' sentence'+(c.not_checkable>1?'s':'')+' cannot be checked against a P&L)':'')+'; <b>'+(c.report_only+c.wrong)+' match the report and not the books</b>.']);
+ $('steps').innerHTML=rows.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')}
+function paint(r,mode){R=r;const n=r.counts;
+ $('nums').innerHTML=[[(n.report_only+n.wrong)+'/'+n.claims,'commentary figures off',n.report_only+n.wrong?'r':''],[n.causes,'causes found',n.causes?'w':''],[n.tied+'/'+n.cells,'report cells tie',''],[n.late,'posted after the pull',n.late?'w':'']].map(x=>'<div><b class="'+x[2]+'">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+ const h=r.hook;
+ if(h){$('hookh').textContent='The '+(/share/.test(h.kind)&&/gross profit/i.test(h.line)?'gross margin':h.line.toLowerCase())+' in the commentary';$('hookq').textContent='"'+h.text+'"';
+  $('hook').innerHTML='<div class="rep"><span class="k">The report says</span><b>'+esc(h.reported)+'</b>'+(h.change?'<i>'+esc(h.change.reported)+'</i>':'')+'</div><div class="bk"><span class="k">The books say</span><b>'+esc(h.books)+'</b>'+(h.change?'<i>'+esc(h.change.books)+'</i>':'')+'</div>';
+  const cs=r.causes.filter(g=>h.because.includes(g.id));$('hooks').innerHTML=(r.topline.passes?'Revenue and net income both tie to the GL, so the usual top-line check passes. ':'')+cs.map(g=>'<span class="cid">cause '+g.id+'</span>'+esc(g.text)).join(' ')}
+ else{$('hookh').textContent='Every commentary figure ties';$('hookq').textContent='';$('hook').innerHTML='';$('hooks').textContent=r.claims.length?'Each figure the commentary gives matches the books.':'No commentary figures were read.'}
+ steps(r);
+ const byS={};r.claims.forEach(c=>(byS[c.sentence]=byS[c.sentence]||[]).push(c));const ncS=Object.fromEntries(r.not_checkable.map(x=>[x.sentence,x]));const unS={};r.unread.forEach(u=>(unS[u.sentence]=unS[u.sentence]||[]).push(u.number));
+ const sents=(CTX?CTX.sentences:[]).filter(s=>s.numbers.length||byS[s.n]);
+ $('sents').innerHTML=sents.map(s=>'<div class="sent"><p><span class="no">'+s.n+'</span>'+esc(s.text)+'</p><div class="cl">'+(byS[s.n]||[]).map(c=>vtag(c.verdict)+'<span class="t"><b>'+esc((c.direction?c.direction+' ':'')+c.stated)+'</b> '+esc(lineName(c))+(c.period==='budget'?' (budget)':'')+(KN[c.kind]?' <span class="m">'+KN[c.kind]+'</span>':'')+' · books '+esc(c.books_shown)+(c.verdict!=='ties'?', report '+esc(c.report_shown):'')+(c.because.length?' <span class="m">cause '+c.because.join(', ')+'</span>':'')+'</span>').join('')
+  +(ncS[s.n]?'<span class="v g">n/a</span><span class="t">'+esc(ncS[s.n].reason)+'</span>':'')+(unS[s.n]?'<span class="v w">unread</span><span class="t">'+esc(unS[s.n].join(', '))+' not read into a claim</span>':'')+'</div></div>').join('')||'<p class="s">No figures in the commentary.</p>';
+ const ent=e=>'<tr><td>'+esc(e.id)+'</td><td>'+esc(e.date)+(e.posted?'<span class="m">posted '+esc(e.posted)+'</span>':'')+'</td><td>'+esc(e.account)+'</td><td class="n">'+money(e.amount)+' '+e.side.slice(0,2)+'</td><td>'+esc(e.memo)+'</td></tr>';
+ $('causes').innerHTML=r.causes.map(g=>'<div class="cause"><p><span class="cid">cause '+g.id+'</span><span class="v '+(g.type==='not explained'?'b':'w')+'">'+esc(g.type)+'</span> '+esc(g.text)+'</p><div class="fix">'+esc(g.fix)+'</div>'+(g.entries&&g.entries.length?'<details><summary>'+g.entries.length+' journal line'+(g.entries.length>1?'s':'')+'</summary><table class="ents">'+g.entries.map(ent).join('')+'</table></details>':'')+'</div>').join('')||'<p class="s">Every report cell ties to the GL.</p>';
+ const cs=r.columns,flow={};r.flows.forEach(f=>flow[f.col+':'+f.line]=f);
+ $('tts').textContent='Reported value and the value from the GL as of '+(r.pulled_at||'today')+'. For the budget, the second figure is what its own lines add up to. A difference in red has a cause above; a total in amber does not add up.';
+ $('tt').innerHTML='<thead><tr><th>Line</th>'+cs.map(c=>'<th class="n">'+esc(c.header)+'</th>').join('')+'</tr></thead><tbody>'+r.table.map(t=>'<tr class="'+(t.kind==='detail'?'':'sub')+'"><td>'+esc(t.line)+'</td>'+cs.map(c=>{const x=t.cells[c.key],off=x.diff!=null&&Math.abs(x.diff)>1,ft=Math.abs(x.foot||0)>1,f=flow[c.key+':'+t.line];
+  return '<td class="n '+(ft?'ft':off?'off':'')+'">'+money(x.reported)+(off||ft?'<span class="d">'+(c.kind==='budget'?'adds to ':'GL ')+money(x.books)+(f&&f.from.length?' · from '+f.from.join(', '):'')+'</span>':'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>';
+ $('late').innerHTML=r.late.map(l=>'<li>'+esc(l.text)+'</li>').join('')||'<li>None'+(r.pulled_at?'':' (no pull date given)')+'.</li>';
+ $('qs').innerHTML=r.questions.map(q=>'<li>'+esc(q.question)+'</li>').join('')||'<li>No questions.</li>';
+ $('nc').innerHTML=r.not_checkable.map(x=>'<li>Sentence '+x.sentence+': '+esc(x.reason)+'</li>').concat(r.unread.map(u=>'<li>'+esc(u.number)+' in sentence '+u.sentence+' was not read into a claim.</li>')).join('')||'<li>Nothing.</li>';
+ $('rej').innerHTML=r.rejected.map(x=>'<li>'+esc(x.what)+' <span class="m">'+esc(x.why)+'</span></li>').concat(r.warnings.map(w=>'<li>'+esc(w)+'</li>')).join('')||'<li>Nothing rejected.</li>';
+ $('mode').textContent=mode||modeText(r)}
+const save=(name,text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('dlclaims').onclick=()=>save('commentary-claims.csv',D.claimsCSV(R));$('dlcauses').onclick=()=>save('causes.csv',D.causesCSV(R));$('dltie').onclick=()=>save('tie-out.csv',D.tieoutCSV(R));
+$('cpq').onclick=e=>navigator.clipboard.writeText(R.questions.map((q,i)=>(i+1)+'. '+q.question).join('\n')).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy questions',1200)});
+const fill=()=>{$('gl').value=S.GL;$('mapping').value=S.MAPPING;$('report').value=S.REPORT;$('commentary').value=S.COMMENTARY;$('pulled').value=S.PULLED_AT};
+$('reset').onclick=()=>{fill();msg('');$('trace').innerHTML='';const r=local();if(r)paint(r)};
+async function ping(){if(!api&&location.protocol==='file:')return;try{const r=await fetch(api+'/api/agent');info=r.ok?await r.json():null}catch(e){info=null}
+ $('code').style.display=info&&info.enabled&&info.needsCode?'block':'none';$('run').textContent=info&&info.enabled?'Run with the agent':'Check the report';if(info&&info.enabled)$('mode').textContent='Agent ready: '+info.provider+' / '+info.model+'.'}
+$('conbtn').onclick=()=>{api=$('apiurl').value.trim().replace(/\/$/,'');ping()};
+$('run').onclick=async()=>{msg('');const r0=local();if(!r0)return;if(!(info&&info.enabled)){paint(r0);return}
+ const b=$('run');b.disabled=true;$('trace').innerHTML='<li>The agent is reading the commentary against the rebuilt report</li>';
+ try{const res=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(inputs(),{code:$('code').value}))});const j=await res.json();
+  if(!res.ok){msg(j.error||('The server answered '+res.status));$('trace').innerHTML='';return}
+  if(j.error)msg('The agent failed ('+j.error+'), so this is the result without it.');
+  $('trace').innerHTML=(j.trace||[]).map(t=>'<li>'+esc(t.note)+'</li>').join('');paint(j.result,modeText(j.result,j.model))}
+ catch(e){msg('Could not reach the backend: '+e.message);$('trace').innerHTML=''}finally{b.disabled=false}};
+fill();paint(local());ping();
+</script></div></body></html>

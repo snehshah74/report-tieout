@@ -1,0 +1,125 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report tie-out</title>
+<style>
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#13171C;--card:#1B2027;--ink:#E7EAED;--ink2:#A3ADB8;--ink3:#78838F;--line:#2C343D;--warn:#E9B44C;--bad:#EF6A5B;--ok:#6FB59A;--ui:DMS,system-ui,sans-serif;--mono:DMM,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+.top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.title{margin:0;font:700 clamp(26px,3.4vw,38px)/1.05 var(--ui);letter-spacing:-.015em}.title small{display:block;font:400 15px/1.45 var(--ui);color:var(--ink2);letter-spacing:0;margin-top:6px;max-width:60ch}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}.nums div b{display:block;font:500 30px/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nums div b.r{color:var(--bad)}.nums div b.w{color:var(--warn)}.nums div span{font-size:13px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}.card h2{margin:0 0 2px;font-size:20px;font-weight:700}.s{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}@media(max-width:960px){.cols{grid-template-columns:1fr}.page{padding:16px 14px 40px}}
+.cols>div{min-width:0}
+.hook{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:6px 0 12px}@media(max-width:640px){.hook{grid-template-columns:1fr}}
+.hook div{border:1px solid var(--line);border-radius:10px;padding:12px 14px}.hook .k{font-size:13px;color:var(--ink2)}.hook b{display:block;font:500 34px/1.1 var(--mono);letter-spacing:-.03em;margin:4px 0 2px}.hook .rep b{color:var(--ink2)}.hook .bk b{color:var(--bad)}.hook .bk{border-color:var(--bad)}.hook i{font-style:normal;font:400 15px var(--mono);color:var(--ink2)}.hook .bk i{color:var(--bad)}
+.quote{margin:0 0 10px;color:var(--ink2);font-size:14.5px;border-left:2px solid var(--line);padding-left:10px}
+.steps{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}.steps td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.steps td:first-child{color:var(--ink2);width:38%}
+.tt{width:100%;border-collapse:collapse;font-size:14px}.tt th{text-align:left;font:500 12.5px var(--ui);color:var(--ink3);padding:6px 6px;border-bottom:1px solid var(--ink3)}.tt td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}.tt .n{text-align:right;font:400 13px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}.tt th.n{text-align:right;font-family:var(--ui)}
+.tt tr.sub td{font-weight:500}.tt td.off{color:var(--bad)}.tt td.ft{color:var(--warn)}.tt .d{display:block;font-size:12px;color:var(--ink3)}.tt td.off .d,.tt td.ft .d{color:inherit;opacity:.85}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ink2);background:transparent}.btn.pri{background:var(--warn);color:#1A1204;border-color:var(--warn);font-weight:700}.btn:disabled{opacity:.5}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text],input[type=password],input[type=date]{height:38px;border:1px solid var(--ink3);background:#11151A;border-radius:8px;padding:0 10px;min-width:0;flex:1 1 160px;color-scheme:dark}
+.agentmsg{display:none;margin-top:8px;background:#3A1E1B;color:#F6C3BC;padding:8px 12px;border-radius:8px;font-size:14.5px}
+#trace{list-style:none;margin:10px 0 0;padding:0;color:var(--ink2);font-size:14px}#trace li{padding:2px 0 2px 16px;position:relative}#trace li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--warn);border-radius:50%}
+textarea{width:100%;height:110px;border:1px solid var(--ink3);background:#11151A;border-radius:8px;padding:8px 10px;font:400 12.5px/1.45 var(--mono);color:var(--ink);resize:vertical}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 0 4px;display:block}
+.v{font:700 11px/1 var(--mono);padding:3px 6px 2px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);white-space:nowrap}.v.b{border-color:var(--bad);color:var(--bad)}.v.w{border-color:var(--warn);color:var(--warn)}.v.g{border-color:var(--ink3);color:var(--ink2)}
+.sent{padding:10px 0;border-top:1px solid var(--line)}.sent:first-child{border-top:0;padding-top:2px}.sent p{margin:0 0 6px}.sent .no{color:var(--ink3);font:400 12.5px var(--mono);margin-right:6px}
+.cl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:baseline;font-size:14px;margin:2px 0 0 4px}.cl .t{color:var(--ink2)}.cl .t b{color:var(--ink);font-weight:500}
+.cause{padding:10px 0;border-top:1px solid var(--line)}.cause:first-child{border-top:0;padding-top:2px}.cause p{margin:0 0 4px;font-size:14.5px}.cause .fix{color:var(--ink2);font-size:14px}.cause details{font-size:13.5px;color:var(--ink2);margin-top:4px}.cause summary{cursor:pointer}
+.ents{width:100%;border-collapse:collapse;margin-top:4px;font-size:13px}.ents td{padding:3px 6px 3px 0;border-bottom:1px solid var(--line);vertical-align:top}.ents td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.ql{margin:0;padding-left:20px}.ql li{margin:5px 0;font-size:14.5px}.m{color:var(--ink3);font-size:12.5px;margin-left:4px}
+.scroll{overflow-x:auto}.mode{color:var(--ink2);font-size:13.5px;margin:8px 0 0}
+details.conn{margin-top:10px;color:var(--ink2);font-size:14px}details.conn summary{cursor:pointer;margin-bottom:8px}
+.cid{font:500 12px var(--mono);color:var(--warn);margin-right:6px}
+</style></head><body><div class="page">
+<div class="top"><h1 class="title">Report tie-out<small class="lede">Before a management report goes to the CFO or the board, this ties every number in it, and every figure in the commentary on top of it, back to the GL. Code rebuilds each line from the journal lines and finds why the ones that differ are off; the agent only reads the commentary into checkable claims.</small></h1><div class="nums" id="nums"></div></div>
+
+<div class="card"><h2 id="hookh">The number the commentary leads with</h2><p class="quote" id="hookq"></p><div class="hook" id="hook"></div><p class="s" id="hooks" style="margin-bottom:4px"></p>
+ <table class="steps" id="steps"></table></div>
+
+<div class="cols"><div>
+ <div class="card"><h2>Commentary, figure by figure</h2><p class="s">Each figure in the commentary, computed again from the books. "Report only" means the figure matches the report's own cells but not the GL.</p><div id="sents"></div><div class="row2" style="margin-top:8px"><button class="btn" id="dlclaims">Download claims CSV</button></div></div>
+ <div class="card"><h2>Why the report and the books differ</h2><p class="s">One cause per difference, found in code. Totals that inherit a cause are listed in the tie-out below, not here.</p><div id="causes"></div><div class="row2" style="margin-top:8px"><button class="btn" id="dlcauses">Download causes CSV</button></div></div>
+ <div class="card"><h2>Line by line</h2><p class="s" id="tts"></p><div class="scroll"><table class="tt" id="tt"></table></div><div class="row2" style="margin-top:8px"><button class="btn" id="dltie">Download tie-out CSV</button></div></div>
+ <div class="card"><h2>Posted after the report was pulled</h2><p class="s">Entries dated in a reported month that reached the GL after the pull date. The tie-out above uses the books as they were when the report was pulled.</p><ul class="ql" id="late"></ul></div>
+ </div><div>
+ <div class="card"><h2>The files</h2><p class="s">Columns are matched by their usual names: entry_id, date, posted, account, account_type, debit, credit, memo for the GL; account and report_line for the mapping. The report has line names in the first column and one column per month, with "Budget" in the budget column's name.</p>
+  <label class="lbl" for="gl">GL journal lines (CSV export)</label><textarea id="gl" spellcheck="false"></textarea>
+  <label class="lbl" for="mapping">Account mapping (CSV)</label><textarea id="mapping" spellcheck="false"></textarea>
+  <label class="lbl" for="report">Management report (CSV)</label><textarea id="report" spellcheck="false"></textarea>
+  <label class="lbl" for="commentary">Commentary (paste the text)</label><textarea id="commentary"></textarea>
+  <label class="lbl" for="pulled">Report pulled on</label><div class="row2"><input type="date" id="pulled"></div>
+  <div class="row2" style="margin-top:10px"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="run">Check the report</button><button class="btn" id="reset">Use the sample</button></div>
+  <div class="agentmsg" id="amsg"></div><p class="mode" id="mode"></p><ul id="trace"></ul>
+  <details class="conn"><summary>Connect an agent backend</summary><div class="row2"><input type="text" id="apiurl" placeholder="https://your-worker.workers.dev" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details></div>
+ <div class="card"><h2>Questions for the controller</h2><p class="s">One per cause and late entry, then the agent's notes on the commentary.</p><ol class="ql" id="qs"></ol><div class="row2" style="margin-top:8px"><button class="btn" id="cpq">Copy questions</button></div></div>
+ <div class="card"><h2>Not checked against the P&amp;L</h2><p class="s">Figures the books behind a P&amp;L cannot confirm, and figures no claim read.</p><ul class="ql" id="nc"></ul></div>
+ <div class="card"><h2>What the agent could not back up</h2><p class="s">A figure that is not in its sentence, a line that is not in the report, or a direction the sentence does not state is rejected here and left out.</p><ul class="ql" id="rej"></ul></div>
+ </div></div>
+<script src="config.js"></script>
+<script>
+/*BUNDLE*/
+const D=DOMAIN,S=SAMPLE,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=['gl','mapping','report','commentary'];
+let api=((window.APP_CONFIG||{}).apiBase||'').replace(/\/$/,''),info=null,R=null,CTX=null;
+const inputs=()=>Object.assign(Object.fromEntries(F.map(k=>[k,$(k).value])),{pulled_at:$('pulled').value});
+function local(){const p=D.prepare(inputs());if(p.error){msg(p.error);return null}CTX=p.ctx;return D.base(p.ctx)}
+function msg(t){const m=$('amsg');m.textContent=t||'';m.style.display=t?'block':'none'}
+function modeText(r,model){return (r.source==='agent'?'The agent read the commentary'+(model?' ('+model+')':'')+'. ':'')+(r.note||'')}
+const VC={ties:['ties',''],'report only':['report only','b'],wrong:['wrong','b'],'cannot check':['n/a','g']};
+const vtag=v=>'<span class="v '+VC[v][1]+'">'+VC[v][0]+'</span>';
+const KN={value:'',change_pct:'change',change_abs:'change',vs_budget_abs:'vs budget',vs_budget_pct:'vs budget',share:'share',share_change:'share change'};
+const lineName=c=>/share/.test(c.kind)&&/gross profit/i.test(c.line)?'gross margin':c.kind==='share'?c.line+' as a share of '+c.of.toLowerCase():c.line;
+const money=v=>v==null?'':(v<0?'(':'')+Math.abs(Math.round(v)).toLocaleString('en-US')+(v<0?')':'');
+function steps(r){const t=r.topline,k=CTX?D.build(CTX,D.keywordReading(CTX),'rules'):null,c=r.counts;
+ const rows=[['Top-line tie-out',t.passes?'Looks clean: '+(t.revenue?t.revenue.line.toLowerCase():'revenue')+' and '+(t.net_income?t.net_income.line.toLowerCase():'net income')+' match the GL to the dollar.':'Revenue or net income does not match the GL.'],
+  ['Code checks, line by line',c.causes+' cause'+(c.causes===1?'':'s')+' behind '+(c.cells-c.tied)+' of '+c.cells+' report cells that differ from the GL'+(c.late?', and '+c.late+' entry posted after the pull':'')+'.']];
+ if(k&&r.source!=='rules')rows.push(['Commentary read with patterns',k.counts.claims+' of '+c.numbers+' figures read; '+(k.counts.report_only+k.counts.wrong)+' match the report and not the books.']);
+ rows.push([r.source==='rules'?'Commentary read with patterns':'With the agent reading the commentary',c.claims+' of '+c.numbers+' figures read'+(c.not_checkable?' ('+c.not_checkable+' sentence'+(c.not_checkable>1?'s':'')+' cannot be checked against a P&L)':'')+'; <b>'+(c.report_only+c.wrong)+' match the report and not the books</b>.']);
+ $('steps').innerHTML=rows.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join('')}
+function paint(r,mode){R=r;const n=r.counts;
+ $('nums').innerHTML=[[(n.report_only+n.wrong)+'/'+n.claims,'commentary figures off',n.report_only+n.wrong?'r':''],[n.causes,'causes found',n.causes?'w':''],[n.tied+'/'+n.cells,'report cells tie',''],[n.late,'posted after the pull',n.late?'w':'']].map(x=>'<div><b class="'+x[2]+'">'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+ const h=r.hook;
+ if(h){$('hookh').textContent='The '+(/share/.test(h.kind)&&/gross profit/i.test(h.line)?'gross margin':h.line.toLowerCase())+' in the commentary';$('hookq').textContent='"'+h.text+'"';
+  $('hook').innerHTML='<div class="rep"><span class="k">The report says</span><b>'+esc(h.reported)+'</b>'+(h.change?'<i>'+esc(h.change.reported)+'</i>':'')+'</div><div class="bk"><span class="k">The books say</span><b>'+esc(h.books)+'</b>'+(h.change?'<i>'+esc(h.change.books)+'</i>':'')+'</div>';
+  const cs=r.causes.filter(g=>h.because.includes(g.id));$('hooks').innerHTML=(r.topline.passes?'Revenue and net income both tie to the GL, so the usual top-line check passes. ':'')+cs.map(g=>'<span class="cid">cause '+g.id+'</span>'+esc(g.text)).join(' ')}
+ else{$('hookh').textContent='Every commentary figure ties';$('hookq').textContent='';$('hook').innerHTML='';$('hooks').textContent=r.claims.length?'Each figure the commentary gives matches the books.':'No commentary figures were read.'}
+ steps(r);
+ const byS={};r.claims.forEach(c=>(byS[c.sentence]=byS[c.sentence]||[]).push(c));const ncS=Object.fromEntries(r.not_checkable.map(x=>[x.sentence,x]));const unS={};r.unread.forEach(u=>(unS[u.sentence]=unS[u.sentence]||[]).push(u.number));
+ const sents=(CTX?CTX.sentences:[]).filter(s=>s.numbers.length||byS[s.n]);
+ $('sents').innerHTML=sents.map(s=>'<div class="sent"><p><span class="no">'+s.n+'</span>'+esc(s.text)+'</p><div class="cl">'+(byS[s.n]||[]).map(c=>vtag(c.verdict)+'<span class="t"><b>'+esc((c.direction?c.direction+' ':'')+c.stated)+'</b> '+esc(lineName(c))+(c.period==='budget'?' (budget)':'')+(KN[c.kind]?' <span class="m">'+KN[c.kind]+'</span>':'')+' · books '+esc(c.books_shown)+(c.verdict!=='ties'?', report '+esc(c.report_shown):'')+(c.because.length?' <span class="m">cause '+c.because.join(', ')+'</span>':'')+'</span>').join('')
+  +(ncS[s.n]?'<span class="v g">n/a</span><span class="t">'+esc(ncS[s.n].reason)+'</span>':'')+(unS[s.n]?'<span class="v w">unread</span><span class="t">'+esc(unS[s.n].join(', '))+' not read into a claim</span>':'')+'</div></div>').join('')||'<p class="s">No figures in the commentary.</p>';
+ const ent=e=>'<tr><td>'+esc(e.id)+'</td><td>'+esc(e.date)+(e.posted?'<span class="m">posted '+esc(e.posted)+'</span>':'')+'</td><td>'+esc(e.account)+'</td><td class="n">'+money(e.amount)+' '+e.side.slice(0,2)+'</td><td>'+esc(e.memo)+'</td></tr>';
+ $('causes').innerHTML=r.causes.map(g=>'<div class="cause"><p><span class="cid">cause '+g.id+'</span><span class="v '+(g.type==='not explained'?'b':'w')+'">'+esc(g.type)+'</span> '+esc(g.text)+'</p><div class="fix">'+esc(g.fix)+'</div>'+(g.entries&&g.entries.length?'<details><summary>'+g.entries.length+' journal line'+(g.entries.length>1?'s':'')+'</summary><table class="ents">'+g.entries.map(ent).join('')+'</table></details>':'')+'</div>').join('')||'<p class="s">Every report cell ties to the GL.</p>';
+ const cs=r.columns,flow={};r.flows.forEach(f=>flow[f.col+':'+f.line]=f);
+ $('tts').textContent='Reported value and the value from the GL as of '+(r.pulled_at||'today')+'. For the budget, the second figure is what its own lines add up to. A difference in red has a cause above; a total in amber does not add up.';
+ $('tt').innerHTML='<thead><tr><th>Line</th>'+cs.map(c=>'<th class="n">'+esc(c.header)+'</th>').join('')+'</tr></thead><tbody>'+r.table.map(t=>'<tr class="'+(t.kind==='detail'?'':'sub')+'"><td>'+esc(t.line)+'</td>'+cs.map(c=>{const x=t.cells[c.key],off=x.diff!=null&&Math.abs(x.diff)>1,ft=Math.abs(x.foot||0)>1,f=flow[c.key+':'+t.line];
+  return '<td class="n '+(ft?'ft':off?'off':'')+'">'+money(x.reported)+(off||ft?'<span class="d">'+(c.kind==='budget'?'adds to ':'GL ')+money(x.books)+(f&&f.from.length?' · from '+f.from.join(', '):'')+'</span>':'')+'</td>'}).join('')+'</tr>').join('')+'</tbody>';
+ $('late').innerHTML=r.late.map(l=>'<li>'+esc(l.text)+'</li>').join('')||'<li>None'+(r.pulled_at?'':' (no pull date given)')+'.</li>';
+ $('qs').innerHTML=r.questions.map(q=>'<li>'+esc(q.question)+'</li>').join('')||'<li>No questions.</li>';
+ $('nc').innerHTML=r.not_checkable.map(x=>'<li>Sentence '+x.sentence+': '+esc(x.reason)+'</li>').concat(r.unread.map(u=>'<li>'+esc(u.number)+' in sentence '+u.sentence+' was not read into a claim.</li>')).join('')||'<li>Nothing.</li>';
+ $('rej').innerHTML=r.rejected.map(x=>'<li>'+esc(x.what)+' <span class="m">'+esc(x.why)+'</span></li>').concat(r.warnings.map(w=>'<li>'+esc(w)+'</li>')).join('')||'<li>Nothing rejected.</li>';
+ $('mode').textContent=mode||modeText(r)}
+const save=(name,text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('dlclaims').onclick=()=>save('commentary-claims.csv',D.claimsCSV(R));$('dlcauses').onclick=()=>save('causes.csv',D.causesCSV(R));$('dltie').onclick=()=>save('tie-out.csv',D.tieoutCSV(R));
+$('cpq').onclick=e=>navigator.clipboard.writeText(R.questions.map((q,i)=>(i+1)+'. '+q.question).join('\n')).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy questions',1200)});
+const fill=()=>{$('gl').value=S.GL;$('mapping').value=S.MAPPING;$('report').value=S.REPORT;$('commentary').value=S.COMMENTARY;$('pulled').value=S.PULLED_AT};
+$('reset').onclick=()=>{fill();msg('');$('trace').innerHTML='';const r=local();if(r)paint(r)};
+async function ping(){if(!api&&location.protocol==='file:')return;try{const r=await fetch(api+'/api/agent');info=r.ok?await r.json():null}catch(e){info=null}
+ $('code').style.display=info&&info.enabled&&info.needsCode?'block':'none';$('run').textContent=info&&info.enabled?'Run with the agent':'Check the report';if(info&&info.enabled)$('mode').textContent='Agent ready: '+info.provider+' / '+info.model+'.'}
+$('conbtn').onclick=()=>{api=$('apiurl').value.trim().replace(/\/$/,'');ping()};
+$('run').onclick=async()=>{msg('');const r0=local();if(!r0)return;if(!(info&&info.enabled)){paint(r0);return}
+ const b=$('run');b.disabled=true;$('trace').innerHTML='<li>The agent is reading the commentary against the rebuilt report</li>';
+ try{const res=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(inputs(),{code:$('code').value}))});const j=await res.json();
+  if(!res.ok){msg(j.error||('The server answered '+res.status));$('trace').innerHTML='';return}
+  if(j.error)msg('The agent failed ('+j.error+'), so this is the result without it.');
+  $('trace').innerHTML=(j.trace||[]).map(t=>'<li>'+esc(t.note)+'</li>').join('');paint(j.result,modeText(j.result,j.model))}
+ catch(e){msg('Could not reach the backend: '+e.message);$('trace').innerHTML=''}finally{b.disabled=false}};
+fill();paint(local());ping();
+</script></div></body></html>
